@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // Include canonical URLs, language alternatives and image metadata in the initial HTML.
+  htmlLimitedBots: /.*/,
 };
 
 export default nextConfig;

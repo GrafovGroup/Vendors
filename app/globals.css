@@ -76,49 +76,14 @@ img {
 .brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
-  font-size: clamp(1.5rem, 2vw, 2rem);
-  font-weight: 670;
-  letter-spacing: -0.075em;
-  line-height: 1;
-  text-decoration: none;
-  white-space: nowrap;
+  flex-shrink: 0;
+  min-height: 44px;
+  width: clamp(8.2rem, 15vw, 13rem);
 }
-.brand-domain {
-  font-weight: 470;
-}
-.maple {
-  width: 1.14em;
-  height: 1.14em;
-  flex: none;
-  background: #ee4236;
-  clip-path: polygon(
-    50% 0,
-    59% 19%,
-    70% 13%,
-    66% 41%,
-    80% 28%,
-    84% 36%,
-    98% 33%,
-    92% 51%,
-    99% 55%,
-    68% 75%,
-    70% 84%,
-    53% 82%,
-    53% 100%,
-    47% 100%,
-    47% 82%,
-    30% 84%,
-    32% 75%,
-    1% 55%,
-    8% 51%,
-    2% 33%,
-    16% 36%,
-    20% 28%,
-    34% 41%,
-    30% 13%,
-    41% 19%
-  );
+.brand picture, .brand img {
+  width: 100%;
+  height: auto;
+  display: block;
 }
 .site-header {
   background: var(--navy);

@@ -9,9 +9,11 @@ export function localized(path: string, french: boolean) {
 export function SiteHeader({
   french,
   path,
+  requestPath = "/request",
 }: {
   french: boolean;
   path: string;
+  requestPath?: string;
 }) {
   const links = [
     ["/services", "Services", "Services"],
@@ -28,7 +30,7 @@ export function SiteHeader({
       {french ? fr : en}
     </a>
   ));
-  const request = localized("/request", french);
+  const request = localized(requestPath, french);
   const cta = french ? "Demander un service" : "Request service";
   return (
     <>

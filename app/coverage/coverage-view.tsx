@@ -4,9 +4,13 @@ import { provinces } from "@/lib/provinces";
 import { Finder } from "./finder";
 import { regionPhotoAlts } from "./photo-alts";
 import { localQuestions } from "./regions";
+import { cityAreas, cityName, cityPath } from "./city-index";
+import { cityPhotoAlts } from "./city-photo-alts";
+import { CoverageSelection, LocationLink } from "./browse-links";
 import styles from "./coverage.module.css";
 
 export type Query = { lang?: string; place?: string; service?: string };
+const featuredCities = ["vancouver", "toronto", "montreal"].map((slug) => cityAreas.find((area) => area.slug === slug)!);
 export function CoverageView({
   query,
   province,
@@ -18,6 +22,7 @@ export function CoverageView({
   const tr = (en: string, fr: string) => (french ? fr : en);
   const region = province?.[french ? 2 : 1];
   const path = "/coverage" + (province ? "/" + province[0].toLowerCase() : "");
+  const cityPages = province ? cityAreas.filter((area) => area.province === province[0]) : [];
   const params = new URLSearchParams();
   if (query.place) params.set("place", query.place);
   if (query.service) params.set("service", query.service);
@@ -27,6 +32,7 @@ export function CoverageView({
         french={french}
         path={path + (params.size ? "?" + params : "")}
       />
+      <CoverageSelection initialService={query.service || ""}>
       <main id="main" className={"wrapper " + styles.main}>
         <nav
           aria-label={tr("Breadcrumb", "Fil d’Ariane")}
@@ -36,9 +42,9 @@ export function CoverageView({
           <span>/</span>
           {province ? (
             <>
-              <a href={localized("/coverage", french)}>
+              <LocationLink path="/coverage" french={french}>
                 {tr("Service areas", "Régions")}
-              </a>
+              </LocationLink>
               <span>/</span>
               <strong>{region}</strong>
             </>
@@ -77,9 +83,38 @@ export function CoverageView({
             french={french}
             province={province?.[0]}
             placeId={query.place}
-            service={query.service}
           />
         </div>
+        {!province && (
+          <section className={styles.cityHighlights}>
+            <h2>{tr("City vending guides", "Guides de vente automatisée par ville")}</h2>
+            <ul>
+              {featuredCities.map((area) => (
+                <li key={area.slug}>
+                  <LocationLink path={cityPath(area)} french={french}>
+                    <VendingPhoto path={"cities/" + area.slug} alt={cityPhotoAlts[area.slug][french ? 1 : 0]}
+                      sizes="(max-width: 600px) 92vw, (max-width: 1440px) 30vw, 420px" />
+                    <span>{cityName(area, french)} <span aria-hidden="true">→</span></span>
+                  </LocationLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
+        {province && (
+          <section className={styles.regions}>
+            <h2>{tr("Local vending guides", "Guides locaux de vente automatisée")}</h2>
+            <ul>
+              {cityPages.map((area) => (
+                <li key={area.slug}>
+                  <LocationLink path={cityPath(area)} french={french}>
+                    {cityName(area, french)}
+                  </LocationLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         {province && (
           <section className={styles.regionNote}>
             <h2>
@@ -104,19 +139,9 @@ export function CoverageView({
           <ul>
             {provinces.map(([code, en, fr]) => (
               <li key={code}>
-                <a
-                  href={localized(
-                    "/coverage/" +
-                      code.toLowerCase() +
-                      (query.service
-                        ? "?service=" + encodeURIComponent(query.service)
-                        : ""),
-                    french,
-                  )}
-                  aria-current={province?.[0] === code ? "page" : undefined}
-                >
+                <LocationLink path={"/coverage/" + code.toLowerCase()} french={french} current={province?.[0] === code}>
                   {french ? fr : en}
-                </a>
+                </LocationLink>
               </li>
             ))}
           </ul>
@@ -143,8 +168,25 @@ export function CoverageView({
           <a href="/data/places/manifest.json" className="textlink">
             {tr("Geographic data sources", "Sources des données géographiques")}
           </a>
+          <p>
+            {tr(
+              "The local guides include all 2021 census metropolitan areas, every provincial and territorial capital, and every municipality with at least 200,000 residents in the 2021 Census.",
+              "Les guides locaux couvrent toutes les régions métropolitaines du Recensement de 2021, les capitales provinciales et territoriales et toutes les municipalités d’au moins 200 000 habitants au Recensement de 2021.",
+            )}{" "}
+            <a href={french
+              ? "https://www150.statcan.gc.ca/n1/daily-quotidien/220209/t002a-fra.htm"
+              : "https://www150.statcan.gc.ca/n1/daily-quotidien/220209/t002a-eng.htm"}>
+              {tr("Statistics Canada metropolitan areas", "Régions métropolitaines de Statistique Canada")}
+            </a>{" · "}
+            <a href={french
+              ? "https://www150.statcan.gc.ca/t1/tbl1/fr/tv.action?pid=9810000201"
+              : "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=9810000201"}>
+              {tr("2021 municipal population counts", "Population des municipalités en 2021")}
+            </a>
+          </p>
         </details>
       </main>
+      </CoverageSelection>
       <SiteFooter french={french} />
     </div>
   );

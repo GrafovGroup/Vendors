@@ -11,82 +11,77 @@ import {
   provinceName,
   type Place,
 } from "./places";
-import { currentCoverage } from "@/lib/coverage-status";
+import { coverageStatusLabel, currentCoverage } from "@/lib/coverage-status";
+import { cityForPlace, cityPath } from "./city-index";
+import { useCoverageSelection } from "./browse-links";
 import styles from "./coverage.module.css";
 
+const emptyPlaces: Place[] = [];
 const postalPattern =
   /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z]\s?\d[ABCEGHJ-NPRSTV-Z]\d$/i;
 type Props = {
   french: boolean;
   province?: string;
   placeId?: string;
-  service?: string;
 };
 
 export function Finder({
   french,
   province = "",
   placeId = "",
-  service = "",
 }: Props) {
   const tr = (en: string, fr: string) => (french ? fr : en);
   const searchInput = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState("");
-  const [selection, setSelection] = useState(service);
+  const [selection, setSelection] = useCoverageSelection();
   const [limit, setLimit] = useState(10);
   const [retry, setRetry] = useState(0);
-  const [state, setState] = useState<{
+  const [result, setResult] = useState<{
+    scope: string;
     places: Place[];
-    loading: boolean;
     failed: boolean;
-  }>({ places: [], loading: false, failed: false });
+  }>();
   const lookup = Boolean(province) || query.trim().length >= 2;
   const isPostal = postalPattern.test(query.trim());
+  const scope = lookup && !isPostal ? (province || "CA") + "/" + retry : "";
+  const active = result?.scope === scope ? result : undefined;
+  const places = active?.places || emptyPlaces;
+  const loading = Boolean(scope) && !active;
+  const failed = active?.failed;
   useEffect(() => {
     // A visitor can start typing while the search JavaScript is loading.
     if (searchInput.current) setQuery(searchInput.current.value);
   }, []);
   useEffect(() => {
-    if (!lookup || isPostal) {
-      setState({ places: [], loading: false, failed: false });
-      return;
-    }
+    if (!scope) return;
     let current = true;
-    setState({ places: [], loading: true, failed: false });
     const codes = province ? [province] : provinces.map((p) => p[0]);
     Promise.allSettled(codes.map(loadProvince)).then((results) => {
       if (current)
-        setState({
+        setResult({
+          scope,
           places: results.flatMap((v) =>
             v.status === "fulfilled" ? v.value : [],
           ),
-          loading: false,
           failed: results.some((v) => v.status === "rejected"),
         });
     });
     return () => {
       current = false;
     };
-  }, [province, lookup, isPostal, retry]);
+  }, [province, scope]);
   const selected =
     placeId && !query
-      ? state.places.find((p) => p.row[0] === placeId)
+      ? places.find((p) => p.row[0] === placeId)
       : undefined;
+  const selectedArea = selected && cityForPlace(selected.province, selected.row[0]);
   const approved =
     selected && selection
       ? currentCoverage(selected.province, selected.row[0], selection)
       : undefined;
-  const statusLabels = {
-    confirmed: tr("Route confirmed", "Tournée confirmée"),
-    conditional: tr("Available with conditions", "Service sous conditions"),
-    unavailable: tr(
-      "Temporarily unavailable",
-      "Service temporairement indisponible",
-    ),
-  };
   const hits = useMemo(
-    () => matchingPlaces(state.places, query),
-    [state.places, query],
+    () => matchingPlaces(places, query),
+    [places, query],
   );
   const duplicated = useMemo(() => {
     const seen = new Set<string>();
@@ -113,6 +108,11 @@ export function Finder({
     [place.row[3], provinceName(place.province, french)]
       .filter(Boolean)
       .join(" · ");
+  function placeLink(place: Place) {
+    const area = cityForPlace(place.province, place.row[0]);
+    if (!area) return href("/coverage/" + place.province.toLowerCase(), { place: place.row[0] });
+    return href(cityPath(area), area.places.length > 1 ? { place: place.row[0] } : {});
+  }
   return (
     <div className={styles.finder} id="community-search">
       <div className={styles.inputs}>
@@ -165,7 +165,7 @@ export function Finder({
             <p>
               <strong>
                 {approved
-                  ? statusLabels[approved.status]
+                  ? coverageStatusLabel(approved.status, french)
                   : tr("Availability on request", "Disponibilité sur demande")}
               </strong>
               {approved ? " — " + (french ? approved.fr : approved.en) : ""}
@@ -192,17 +192,22 @@ export function Finder({
                 )
               : tr("Request service here", "Demander un service ici")}
           </a>
+          {selectedArea && (
+            <a className={"textlink " + styles.cityGuideLink} href={placeLink(selected)}>
+              {tr("View the local vending guide", "Consulter le guide local")}
+            </a>
+          )}
         </div>
       )}
       <div aria-live="polite" className={styles.resultNote}>
-        {state.loading
+        {loading
           ? tr("Loading communities…", "Chargement des localités…")
           : isPostal
             ? tr(
                 "Continue with this postal code and confirm the community on the form.",
                 "Continuez avec ce code postal et précisez la localité dans le formulaire.",
               )
-            : state.failed
+            : failed
               ? tr(
                   "Part of the community list could not be loaded. You can still enter your location in the request form.",
                   "Une partie de la liste est indisponible. Vous pouvez toujours saisir votre localité dans le formulaire.",
@@ -229,7 +234,7 @@ export function Finder({
                           "Aucune localité trouvée. Vous pouvez inscrire votre emplacement directement.",
                         )}
       </div>
-      {state.failed && (
+      {failed && (
         <button
           className="textlink"
           type="button"
@@ -238,15 +243,13 @@ export function Finder({
           {tr("Retry search", "Réessayer")}
         </button>
       )}
-      {!selected && !isPostal && !state.loading && lookup && (
+      {!selected && !isPostal && !loading && lookup && (
         <>
           <ul className={styles.results}>
             {hits.slice(0, limit).map((place) => (
               <li key={place.province + place.row[0]}>
                 <a
-                  href={href("/coverage/" + place.province.toLowerCase(), {
-                    place: place.row[0],
-                  })}
+                  href={placeLink(place)}
                 >
                   <span>{place.row[1]}</span>
                   <small>

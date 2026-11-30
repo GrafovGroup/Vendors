@@ -181,6 +181,15 @@ export default async function Home({ searchParams }: Search) {
   const partner = "/partner" + suffix;
   return (
     <div lang={lang} className="home">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify({
+        "@context": "https://schema.org",
+        "@type": "Organization",
+        "@id": "https://vendors.ca/#organization",
+        name: "Vendors.ca",
+        url: "https://vendors.ca/",
+        logo: "https://vendors.ca/brand/emblem-512.png",
+        areaServed: { "@type": "Country", name: "Canada" },
+      }) }} />
       <SiteHeader french={french} path="/" />
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">

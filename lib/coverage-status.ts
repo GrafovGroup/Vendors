@@ -12,6 +12,16 @@ export type ApprovedCoverage = {
   fr: string;
 };
 
+const statusLabels: Record<ApprovedCoverage["status"], readonly [string, string]> = {
+  confirmed: ["Route confirmed", "Tournée confirmée"],
+  conditional: ["Available with conditions", "Service sous conditions"],
+  unavailable: ["Temporarily unavailable", "Service temporairement indisponible"],
+};
+
+export function coverageStatusLabel(status: ApprovedCoverage["status"], french: boolean) {
+  return statusLabels[status][french ? 1 : 0];
+}
+
 export function currentCoverage(
   province: string,
   placeId: string,
