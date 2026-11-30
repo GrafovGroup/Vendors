@@ -1,0 +1,1 @@
+ALTER TABLE `requests` ADD `handoff_log` text DEFAULT '[]' NOT NULL;

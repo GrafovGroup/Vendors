@@ -1,0 +1,62 @@
+.main {
+  max-width: 1320px;
+  padding-block: clamp(3.2rem, 6vw, 6rem);
+}
+.main > .eyebrow {
+  color: var(--red);
+}
+.main h1 {
+  font-size: clamp(2.9rem, 6vw, 5.65rem);
+  font-weight: 580;
+  letter-spacing: -0.073em;
+  line-height: 1.02;
+  margin: 0.6rem 0 1.2rem;
+}
+.intro {
+  font-size: 1.16rem;
+  color: var(--muted);
+  max-width: 42rem;
+  line-height: 1.6;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1.25rem 3.25rem;
+  margin: 2.6rem 0;
+}
+.grid section {
+  border-top: 1px solid var(--line);
+  padding: 1.3rem 0;
+}
+.grid h2 {
+  font-size: clamp(1.45rem, 2.4vw, 2.2rem);
+  letter-spacing: -0.045em;
+  line-height: 1.12;
+  margin: 0.25rem 0 1rem;
+  font-weight: 600;
+}
+.grid p {
+  line-height: 1.58;
+  color: var(--muted);
+  margin: 0.6rem 0;
+}
+.grid ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  list-style: none;
+  padding: 0;
+}
+.grid a {
+  font-weight: 560;
+  text-underline-offset: 4px;
+}
+.grid a:hover {
+  color: var(--red);
+}
+@media (max-width: 640px) {
+  .grid {
+    grid-template-columns: 1fr;
+    gap: 0.3rem;
+  }
+}

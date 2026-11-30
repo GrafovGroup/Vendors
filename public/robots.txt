@@ -1,0 +1,4 @@
+User-agent: *
+Disallow: /operations
+Disallow: /api/
+Sitemap: https://vendors.ca/sitemap.xml

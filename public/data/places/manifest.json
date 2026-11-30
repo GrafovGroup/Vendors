@@ -1,0 +1,51 @@
+{
+  "version": 1,
+  "total": 27382,
+  "provinces": {
+    "nl": 1214,
+    "pe": 679,
+    "ns": 2851,
+    "nb": 2163,
+    "qc": 5956,
+    "on": 6408,
+    "mb": 1605,
+    "sk": 2304,
+    "ab": 1797,
+    "bc": 2088,
+    "yt": 158,
+    "nt": 94,
+    "nu": 65
+  },
+  "fields": [
+    "id",
+    "name",
+    "type",
+    "region",
+    "lat",
+    "lon",
+    "aliases"
+  ],
+  "gazetteerArchiveDate": "2026-11-24",
+  "censusReferenceDate": "2026-01-01",
+  "sources": {
+    "gazetteer": "https://ftp.maps.canada.ca/pub/nrcan_rncan/vector/geobase_cgn_toponyme/prov_csv_eng/cgn_canada_csv_eng.zip",
+    "census": "https://geo.statcan.gc.ca/geo_wa/rest/services/2026/Cartographic_boundary_files/MapServer"
+  },
+  "inputSHA256": {
+    "cgn.zip": "d2839b3a6ab6ef47ccdbbb5302344c4298331aa8e6817e6d0eab22bb42806285",
+    "cd.json": "ca9dea3d7ef85d0abc8d6123be11ba0549b0e3c8baaa39b910767bad1b05ba69",
+    "10.json": "ec1ca2525e732c2453035f8de2720f913d40e3be81690d7fc8f47b2f99a329c5",
+    "11.json": "29a7e735c1e06371550233c034ffdcf6c4b63cf31b1f9f5050d3949a699cb437",
+    "12.json": "0c9f49c49b499b62ffc99a17bc74ace6d7a88b5096606ba28ac68696f7c643db",
+    "13.json": "e4a8b512cfe263fc7a5288eb20b621927c53348b605c99dbaf5339d3122d51c6",
+    "24.json": "78f59e49e978243734ea4f4b80b6b2ad107e82f1c35f8c23cb669267aa2ba152",
+    "35.json": "19f5d7439dfbf0d7e83be25fb367ec5d6df1c86b531c0785d010f3de137cfb91",
+    "46.json": "60e1af11a2c15cabc0d058282a3e5f37362b340b7099c08cbb4ebe544a88a8e0",
+    "47.json": "c29b7acfacf9c19a66e92939d102470aeae8b26fc7347bc448b6fc62c6c7e02c",
+    "48.json": "787eb61e3490253308b690414425e84a8da9b68709911d9e6d5a962987ff2942",
+    "59.json": "dfcb326b9d39ff058380c8ed5f891dd32551c94bb2176534d6e80865467b70e1",
+    "60.json": "3a993d436612e3ce41bb28bea937e4267b6bbd3d5a4832d11ec45aa94ab36705",
+    "61.json": "826b3c6dc222bbf6fb05c8e3db58933bfc9ca190d844c560c8a1b96216f15bc1",
+    "62.json": "6ca94d5f5e6882b2d6f306d9b2a623c3dbb0075d4fecbdb5a243c2502e094821"
+  }
+}
