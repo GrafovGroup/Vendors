@@ -188,6 +188,7 @@ function showSite(lead: Lead, s: SiteBrief, i: number) {
 function displayLead(lead: Lead) {
   const service = lead.kind === "service";
   const intent = lead.intent || (service ? "managed" : "partner");
+  const privacy = intent === "privacy";
   const sites: SiteBrief[] = JSON.parse(lead.sites || "[]");
   const answers: Record<string, string> = JSON.parse(lead.answers || "{}");
   const qs = questions(intent, lead.service);
@@ -210,7 +211,7 @@ function displayLead(lead: Lead) {
     ["Location", location],
     [
       "Geography",
-      lead.place_id || "Review typed location and exact site before routing",
+      privacy ? "" : lead.place_id || "Review typed location and exact site before routing",
     ],
     ["Language", lead.language === "fr" ? "French" : "English"],
     ["Requested service", choiceLabel(services, lead.service)],
@@ -237,7 +238,7 @@ function displayLead(lead: Lead) {
   const historyHtml = history.length
     ? `<details><summary>Recorded handoffs (${history.length})</summary><ol>${history.map((h) => `<li>${[h.at, h.site, h.recipient, h.route, h.fee].map(escape).filter(Boolean).join(" · ")}</li>`).join("")}</ol></details>`
     : "";
-  const routeable = service && !sites.length;
+  const routeable = service && !privacy && !sites.length;
   const routeDetails = routeable
     ? `<label>Fulfilment<select name="fulfillment">${options(allowedRoutes(lead), lead.fulfillment)}</select></label>
     ${allowsHandoff(lead) ? inboxField("assignedTo", "Assigned partner", lead.assigned_to, 200) : ""}
@@ -245,12 +246,12 @@ function displayLead(lead: Lead) {
     ${lead.handoff_at ? `<p>Last recorded handoff: ${escape(lead.handoff_at)}</p>` : ""}
     ${allowsHandoff(lead) ? '<label><span><input type="checkbox" name="handoff"> Record completed handoff</span></label>' : ""}`
     : "";
-  return `<article><div class="meta">${escape(service ? choiceLabel(intents, intent) : "Operator application")} · ${escape(lead.reference)}</div><h2>${escape(lead.company || lead.name)}</h2>
+  return `<article><div class="meta">${escape(privacy ? "Privacy enquiry" : service ? choiceLabel(intents, intent) : "Operator application")} · ${escape(lead.reference)}</div><h2>${escape(lead.company || lead.name || lead.email)}</h2>
   <dl>${info.map(([key, value]) => `<dt>${escape(key)}</dt><dd>${escape(value)}</dd>`).join("")}</dl><p class="details">${escape(details)}</p>
   ${sites.map((s, i) => showSite(lead, s, i)).join("")}${historyHtml}
   <form method="post">${hiddenRevision(lead)}<label>Status<select name="status">${options(statuses, lead.status)}</select></label>${routeDetails}
-  <label>Partner response<select name="partnerDecision">${options(acceptance, lead.partner_decision)}</select></label>
-  ${inboxField("verifiedPlaceId", "Source ID for a verified community", lead.place_id, 100)}
+  ${privacy ? "" : `<label>Partner response<select name="partnerDecision">${options(acceptance, lead.partner_decision)}</select></label>`}
+  ${privacy ? "" : inboxField("verifiedPlaceId", "Source ID for a verified community", lead.place_id, 100)}
   ${inboxField("owner", "Next responsible person", lead.owner, 160)}${inboxField("workNotes", "Customer update, timing and outcome", lead.work_notes, 800)}
   <button type="submit">Save changes</button></form>
   ${routeable ? handoffLink(lead, lead.fulfillment, lead.assigned_to, [location, choiceLabel(services, lead.service), details].filter(Boolean).join("\n")) : ""}</article>`;
@@ -383,7 +384,7 @@ async function update(request: Request, db: D1Database) {
     if (
       !Object.hasOwn(statuses, status) ||
       !Object.hasOwn(acceptance, partnerDecision) ||
-      ((lead.kind !== "service" || sites.length > 0) &&
+      ((lead.kind !== "service" || lead.intent === "privacy" || sites.length > 0) &&
         fulfillment !== "unassigned")
     )
       return errorMessage(
@@ -469,7 +470,7 @@ export async function operations(
     const geography = query.get("view") === "geography";
     const rows = (
       await env.DB.prepare(
-        `SELECT * FROM requests WHERE id < ? ${geography ? "AND kind = 'service' AND place_id = '' AND status != 'closed'" : ""} ORDER BY id DESC LIMIT 26`,
+        `SELECT * FROM requests WHERE id < ? ${geography ? "AND kind = 'service' AND intent != 'privacy' AND place_id = '' AND status != 'closed'" : ""} ORDER BY id DESC LIMIT 26`,
       )
         .bind(before)
         .all<Lead>()

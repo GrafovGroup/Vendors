@@ -3,7 +3,10 @@ import { services } from "@/lib/services";
 import { siteOrigin } from "@/lib/page-metadata";
 import { cityAreas, cityPath, guidePhotoPath } from "@/app/coverage/city-index";
 
-type Entry = { path: string; images: string[] };
+type Entry = { path: string; images: string[]; modified?: string };
+// Verified publication date for the initial catalogue. Set modified on an entry
+// when a later release changes that page's content.
+const cataloguePublished = "2026-11-30";
 
 export function GET() {
   const routes: Entry[] = [
@@ -11,6 +14,11 @@ export function GET() {
     { path: "/services", images: ["pages/catalogue.webp"] },
     { path: "/industries", images: ["pages/industries.webp"] },
     { path: "/coverage", images: ["pages/coverage.webp"] },
+    { path: "/about", images: [] },
+    { path: "/privacy", images: [] },
+    { path: "/procurement", images: [] },
+    { path: "/request", images: ["pages/request.webp"] },
+    { path: "/partner", images: ["pages/partner.webp"] },
     ...services.map(({ id }) => ({ path: "/services/" + id, images: ["services/" + id + ".webp"] })),
     ...provinces.map(([code]) => {
       const id = code.toLowerCase();
@@ -23,13 +31,13 @@ export function GET() {
       return { path: cityPath(area), images };
     }),
   ];
-  const urls = routes.flatMap(({ path, images }) => {
+  const urls = routes.flatMap(({ path, images, modified = cataloguePublished }) => {
     const en = siteOrigin + path;
     const fr = en + "?lang=fr";
     const pictures = images.map((image) => `<image:image><image:loc>${siteOrigin}/images/${image}</image:loc></image:image>`).join("");
     return [en, fr].map(
       (url) =>
-        `<url><loc>${url}</loc><xhtml:link rel="alternate" hreflang="en-CA" href="${en}"/><xhtml:link rel="alternate" hreflang="fr-CA" href="${fr}"/>${pictures}</url>`,
+        `<url><loc>${url}</loc><lastmod>${modified}</lastmod><xhtml:link rel="alternate" hreflang="en-CA" href="${en}"/><xhtml:link rel="alternate" hreflang="fr-CA" href="${fr}"/>${pictures}</url>`,
     );
   });
   return new Response(

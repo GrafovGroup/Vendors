@@ -240,6 +240,8 @@
 }
 .cityStatus { font-size: .94rem; line-height: 1.5; color: var(--muted); }
 .cityPhoto { width: 100%; height: auto; display: block; }
+.guideFigure { margin: 0; }
+.guideFigure figcaption { margin-top: .45rem; color: var(--muted); font-size: .85rem; }
 .cityPlanning {
   display: grid;
   grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);

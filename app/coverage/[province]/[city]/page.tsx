@@ -92,9 +92,11 @@ export default async function CityPage({ params, searchParams }: Props) {
               "Nous confirmerons la tournée de remplissage et les frais de livraison à votre adresse.",
             )}</p>}
           </div>
-          <VendingPhoto path={guidePhotoPath(area)} alt={info.alt}
+          <figure className={styles.guideFigure}><VendingPhoto path={guidePhotoPath(area)} alt={info.alt}
             sizes="(max-width: 760px) 92vw, (max-width: 1440px) 42vw, 590px"
             className={styles.cityPhoto} priority />
+            <figcaption>{tr("Illustrative vending setup", "Exemple illustré d’un aménagement")}</figcaption>
+          </figure>
         </section>
         {area.places.length > 1 && (
           <section className={styles.regions}>
@@ -112,6 +114,19 @@ export default async function CityPage({ params, searchParams }: Props) {
           })}</ul>
           <a className="textlink" href={localized("/services", french)}>{tr("Explore all vending services", "Voir tous les services de distributrices")}</a>
         </section>
+        {area.province === "ON" && ["oshawa", "brampton"].includes(area.slug) && (
+          <section className={styles.regionNote}>
+            <h2>{tr("Vending in public recreation facilities", "Distributrices dans les installations de loisirs")}</h2>
+            <p>{area.slug === "oshawa" ? tr(
+              "When planning snack vending for an arena or civic building, check existing beverage rights first. Ask each operator to quote the same product sizes and show how it will report stockouts, refunds and the facility’s share of sales.",
+              "Pour un aréna ou un édifice municipal, vérifiez d’abord les droits de vente des boissons. Demandez aux exploitants de chiffrer les mêmes formats et de montrer comment ils déclareront les ruptures de stock, les remboursements et la part des ventes de l’établissement.",
+            ) : tr(
+              "For evening access to food, compare a smart fridge, a self-checkout market and a hot-food machine. A pilot can test wait times, food waste and the utilities each format needs during a busy recreation program.",
+              "Pour offrir des repas en soirée, comparez un frigo intelligent, un micromarché en libre-service et une distributrice de repas chauds. Un projet pilote permet de mesurer l’attente, les pertes alimentaires et les besoins techniques pendant une activité très fréquentée.",
+            )}</p>
+            <a className="textlink" href={localized("/procurement", french)}>{tr("Plan a vending tender or pilot", "Préparer un appel d’offres ou un projet pilote")}</a>
+          </section>
+        )}
         <section className={info.source ? styles.townPlanning : styles.cityPlanning}>
           <div className={styles.regionNote}>
             <h2>{tr("Planning a delivery", "Préparer la livraison")}</h2>

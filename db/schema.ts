@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
+import { index, integer, sqliteTable, text } from "drizzle-orm/sqlite-core";
 
 export const requests = sqliteTable("requests", {
   id: integer("id").primaryKey({ autoIncrement: true }),
@@ -36,3 +36,14 @@ export const requests = sqliteTable("requests", {
   assignedTo: text("assigned_to").notNull().default(""),
   revision: integer("revision").notNull().default(0),
 });
+
+export const intakeGuardKey = sqliteTable("intake_guard_key", {
+  purpose: text("purpose").primaryKey(),
+  secret: text("secret").notNull(),
+});
+
+export const intakeRateWindows = sqliteTable("intake_rate_windows", {
+  bucket: text("bucket").primaryKey(),
+  expiresAt: integer("expires_at").notNull(),
+  attempts: integer("attempts").notNull(),
+}, (table) => [index("intake_rate_expiry").on(table.expiresAt)]);

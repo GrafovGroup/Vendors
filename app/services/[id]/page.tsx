@@ -2,13 +2,19 @@ import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { localized } from "@/components/site-chrome";
-import { services } from "@/lib/services";
+import { services, type ServiceId } from "@/lib/services";
+import { procurementGuide } from "@/data/procurement-guide";
 import { pageMetadata } from "@/lib/page-metadata";
 import { servicePhotoAlts } from "../photo-alts";
 import { guides } from "../details";
 import styles from "../services.module.css";
 
 type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> };
+const purchasingTopics: Partial<Record<ServiceId, string>> = {
+  vending: "service-levels", drinks: "facility-brief", assortments: "menu",
+  "fresh-food": "menu", "frozen-food": "installation", coffee: "menu",
+  "smart-fridges": "payments-and-reporting", markets: "commercial-terms", equipment: "installation",
+};
 const text = {
   en: {
     catalogue: "All services", choices: "Options to discuss", fit: "Will it work at your site?",
@@ -32,7 +38,7 @@ export async function generateMetadata({ params, searchParams }: PageProps): Pro
   const lang = french ? "fr" : "en";
   const service = services.find(item => item.id === id);
   if (!service) return {};
-  return pageMetadata("/services/" + service.id, french, service[lang], guides[service.id][lang].intro);
+  return pageMetadata("/services/" + service.id, french, service[lang], guides[service.id][lang].intro, "/images/services/" + service.id + ".webp");
 }
 
 export default async function ServiceDetail({ params, searchParams }: PageProps) {
@@ -44,6 +50,7 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
   const t = text[lang];
   const guide = guides[service.id];
   const info = guide[lang];
+  const purchasingTopic = procurementGuide[lang].sections.find(section => section.id === purchasingTopics[service.id]);
   const request = localized("/request?service=" + service.id, french);
   const topics = [[t.fit, info.fit], [t.operation, info.operation], [t.terms, info.terms]];
   return (
@@ -81,6 +88,10 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
               {topics.map(([heading, body]) => (
                 <section key={heading}><h2>{heading}</h2><p>{body}</p></section>
               ))}
+              {purchasingTopic && <section>
+                <h2>{french ? "Pour un appel d’offres" : "For a vending tender"}</h2>
+                <p><a className="textlink" href={localized("/procurement", french) + "#" + purchasingTopic.id}>{purchasingTopic.title}</a></p>
+              </section>}
             </div>
           </div>
           <section className={styles.related}>

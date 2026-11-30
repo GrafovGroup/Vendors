@@ -9,6 +9,7 @@ import {
   type ReactNode,
 } from "react";
 import { useIntakeFrench } from "./intake-frame";
+import { submitIntake } from "./submit-intake";
 import {
   headcounts,
   provinces,
@@ -134,6 +135,24 @@ export function IntakeForm({ kind, initial }: Props) {
   useEffect(() => {
     if (reference) successHeading.current?.focus();
   }, [reference]);
+  function saveCopy() {
+    if (!formRef.current) return;
+    const lines = [t("Vendors.ca enquiry draft", "Brouillon de demande Vendors.ca"), ""];
+    for (const control of Array.from(formRef.current.elements)) {
+      if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)) continue;
+      if (!control.name || control.name === "website" || !control.value) continue;
+      if (control instanceof HTMLInputElement && ["checkbox", "radio"].includes(control.type) && !control.checked) continue;
+      const label = control.labels?.[0]?.querySelector("span")?.textContent || control.name;
+      const answer = control instanceof HTMLSelectElement ? control.selectedOptions[0]?.text : control.value;
+      lines.push(label + " — " + answer);
+    }
+    const file = URL.createObjectURL(new Blob([lines.join("\n")], { type: "text/plain;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = file;
+    link.download = french ? "vendors-ca-brouillon.txt" : "vendors-ca-enquiry-draft.txt";
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(file), 1000);
+  }
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
@@ -188,11 +207,7 @@ export function IntakeForm({ kind, initial }: Props) {
     try {
       if (attempt.current.contents !== contents)
         attempt.current = { contents, id: crypto.randomUUID() };
-      const response = await fetch("/api/requests", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...payload, requestId: attempt.current.id }),
-      });
+      const response = await submitIntake({ ...payload, requestId: attempt.current.id }, value("website"));
       const result = (await response.json()) as {
         reference?: string;
         error?: string;
@@ -323,6 +338,9 @@ export function IntakeForm({ kind, initial }: Props) {
             action="/api/requests"
             onSubmit={submit}
           >
+            <div className={styles.formGuard} aria-hidden="true" inert>
+              <label>Website<input name="website" autoComplete="off" tabIndex={-1} /></label>
+            </div>
             <noscript>
               <p className={styles.error}>
                 {t(
@@ -706,13 +724,20 @@ export function IntakeForm({ kind, initial }: Props) {
                   </span>
                 </label>
               )}
+              <p className={styles.privacyLink}>
+                <a href={french ? "/privacy?lang=fr" : "/privacy"} target="_blank" rel="noopener">
+                  {t("How Vendors.ca handles your information (opens in a new tab)", "Comment Vendors.ca traite vos renseignements (nouvel onglet)")}
+                </a>
+              </p>
               {error && (
-                <p className={styles.error} role="alert">
+                <div className={styles.error} role="alert">
                   {error === "payment_data"
                     ? t(
                         "Remove all payment card numbers before sending.",
                         "Retirez tout numéro de carte de paiement avant l’envoi.",
                       )
+                    : error === "rate_limited"
+                      ? t("Several requests have come from this connection. Your details are still here. Try again in 15 minutes.", "Plusieurs demandes proviennent de cette connexion. Vos renseignements sont toujours ici. Réessayez dans 15 minutes.")
                     : error === "invalid_request"
                       ? t(
                           "Check the required fields and contact details, then try again.",
@@ -722,7 +747,9 @@ export function IntakeForm({ kind, initial }: Props) {
                           "We couldn’t confirm receipt. Your details are still here. Please try again.",
                           "Nous n’avons pas pu confirmer la réception. Vos renseignements sont toujours dans le formulaire. Réessayez.",
                         )}
-                </p>
+                  {support && <p>{t("For a machine issue, you can also use the operator contact printed on the machine, if provided.", "Pour un problème de distributrice, vous pouvez aussi joindre l’exploitant aux coordonnées affichées sur l’appareil, si elles y figurent.")}</p>}
+                  {error !== "payment_data" && <button type="button" className={styles.textButton} onClick={saveCopy}>{t("Save a copy of my draft", "Enregistrer une copie de mon brouillon")}</button>}
+                </div>
               )}
               <button
                 className={styles.submit}

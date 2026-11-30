@@ -23,7 +23,7 @@ export default async function RootLayout({
   const pathname = url.pathname.replace(/\/$/, "") || "/";
   // Always generate a same-site link, including on unusual or missing paths.
   const path = "/" + url.pathname.replace(/^\/+/, "") + url.search;
-  const intake = pathname === "/request" || pathname === "/partner";
+  const hasForm = ["/request", "/partner", "/privacy"].includes(pathname);
   const area = cityAreas.find((item) => cityPath(item) === pathname);
   let requestPath;
   if (area) {
@@ -37,7 +37,7 @@ export default async function RootLayout({
         <meta name="google-site-verification" content="RXSDtcFvWAa4KZT0g8y9GNVwtph0L7XZMwsCT7WRXT0" />
         <meta name="msvalidate.01" content="8540AF3FE8C8197267E84BBE602115F7" />
       </head>
-      <body>{intake
+      <body>{hasForm
         ? <IntakeFrame initialFrench={french} path={path}>{children}</IntakeFrame>
         : <SiteFrame french={french} path={path} requestPath={requestPath}>{children}</SiteFrame>}
       </body>

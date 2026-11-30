@@ -11,6 +11,7 @@ export const services: readonly Choice[] = [
 
 export const intents: readonly Choice[] = [
   ["managed", "Arrange a new service", "Mettre en place un service"],
+  ["procurement", "Plan an RFI, tender or pilot", "Préparer une demande d’information, un appel d’offres ou un projet pilote"],
   ["switch", "Change vending providers", "Changer de fournisseur"],
   [
     "repair",

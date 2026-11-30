@@ -185,6 +185,7 @@ export default async function Home({ searchParams }: Search) {
         "@type": "Organization",
         "@id": "https://vendors.ca/#organization",
         name: "Vendors.ca",
+        legalName: "Vendors Canada Inc.",
         url: "https://vendors.ca/",
         logo: "https://vendors.ca/brand/emblem-512.png",
         areaServed: { "@type": "Country", name: "Canada" },

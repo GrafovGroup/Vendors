@@ -57,6 +57,28 @@ const timing: Question = {
 
 const branchQuestions: Record<string, Question[]> = {
   managed: [needs, shifts, access, timing],
+  procurement: [
+    {
+      key: "scope",
+      en: "Which facilities and vending services are you planning for?",
+      fr: "Quels établissements et services de distributrices sont visés?",
+      required: true,
+    },
+    {
+      key: "stage",
+      en: "Buying stage and target dates",
+      fr: "Étape du processus d’achat et dates visées",
+      hint: ["For example, market research, a pilot or a formal tender. For a published opportunity, include the public notice link.",
+        "Par exemple, une étude de marché, un projet pilote ou un appel d’offres. Si l’avis est publié, indiquez le lien public."],
+    },
+    {
+      key: "requirements",
+      en: "Service levels, site restrictions or reporting requirements",
+      fr: "Niveaux de service, contraintes des lieux ou rapports exigés",
+      hint: ["Include public requirements such as refill targets, accessibility, category exclusivity or sales reports. Share only information you can disclose.",
+        "Précisez les exigences publiques de remplissage, d’accessibilité, d’exclusivité ou de rapports de ventes. Fournissez uniquement les renseignements que vous pouvez communiquer."],
+    },
+  ],
   switch: [
     {
       key: "current",

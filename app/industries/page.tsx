@@ -146,6 +146,9 @@ export default async function Industries({ searchParams }: Props) {
                 ? "Choisissez votre type d’établissement pour explorer les services et préparer les renseignements utiles à une offre."
                 : "Choose your type of facility to explore service options and see what to include in a request."}
             </p>
+            <a className="textlink" href={localized("/procurement", fr)}>
+              {fr ? "Guide d’achat pour les établissements publics" : "Procurement guide for public facilities"}
+            </a>
           </div>
           <VendingPhoto
             path="pages/industries"

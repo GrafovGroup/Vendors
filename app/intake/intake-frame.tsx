@@ -3,8 +3,8 @@
 import { createContext, useContext, useState, type ReactNode } from "react";
 import { SiteFrame } from "@/components/site-chrome";
 
-const IntakeLanguage = createContext(false);
-export const useIntakeFrench = () => useContext(IntakeLanguage);
+const IntakeLanguage = createContext<boolean | undefined>(undefined);
+export const useIntakeFrench = (initialFrench = false) => useContext(IntakeLanguage) ?? initialFrench;
 
 export function IntakeFrame({ children, initialFrench, path }: {
   children: ReactNode; initialFrench: boolean; path: string;
@@ -21,10 +21,12 @@ export function IntakeFrame({ children, initialFrench, path }: {
     document.documentElement.lang = locale;
     const alternate = document.querySelector<HTMLLinkElement>('link[hreflang="' + locale + '"]');
     if (alternate) document.querySelector('link[rel="canonical"]')?.setAttribute("href", alternate.href);
-    const partner = url.pathname.replace(/\/$/, "") === "/partner";
-    const title = partner
-      ? (nextFrench ? "Devenir partenaire" : "Become a partner")
-      : (nextFrench ? "Demander un service" : "Request service");
+    const titles: Record<string, [string, string]> = {
+      "/partner": ["Become a partner", "Devenir partenaire"],
+      "/privacy": ["Privacy notice", "Avis de confidentialité"],
+      "/request": ["Request service", "Demander un service"],
+    };
+    const title = titles[url.pathname.replace(/\/$/, "")][nextFrench ? 1 : 0];
     document.title = title + " | Vendors.ca";
     setFrench(nextFrench);
   }

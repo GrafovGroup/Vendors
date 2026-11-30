@@ -282,6 +282,16 @@
 .consent + .consent {
   margin-top: 1rem;
 }
+.formGuard {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.privacyLink { margin: 1rem 0 0; }
+.privacyLink a { text-decoration: underline; text-underline-offset: .2em; }
+.error .textButton { display: block; margin-top: .6rem; }
 .siteGroup {
   clear: both;
   border-top: 1px solid var(--line);

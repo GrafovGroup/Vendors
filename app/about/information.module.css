@@ -1,0 +1,37 @@
+.page :where(h1, h2, p, dl, dt, dd) { margin: 0; }
+.hero { background: var(--navy); color: white; }
+.heroInner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2rem;
+  padding-block: clamp(2.6rem, 5.5vw, 5.4rem);
+}
+.hero h1 { font-size: clamp(2.7rem, 5.9vw, 5.7rem); line-height: 1.02; font-weight: 460; letter-spacing: -.055em; }
+.hero p { color: #e4ecf3; max-width: 48rem; margin-top: 1.2rem; font-size: clamp(1.05rem, 1.45vw, 1.3rem); line-height: 1.55; }
+.hero a { display: inline-block; margin-top: 1.3rem; font-weight: 550; text-underline-offset: .23em; }
+.mark { width: clamp(5rem, 11vw, 9rem); height: auto; }
+.body { padding-block: clamp(1.4rem, 3vw, 3.2rem); }
+.section { display: grid; grid-template-columns: minmax(12rem, .72fr) minmax(0, 1.3fr); gap: clamp(1.2rem, 5vw, 6rem); padding-block: clamp(1.8rem, 3.6vw, 3.25rem); }
+.section + .section { border-top: 1px solid var(--line); }
+.section h2 { font-size: clamp(1.55rem, 2.8vw, 2.55rem); font-weight: 500; letter-spacing: -.045em; line-height: 1.1; text-wrap: balance; }
+.section p, .models dd { color: var(--muted); max-width: 46rem; line-height: 1.6; }
+.section p + p { margin-top: .75rem; }
+.section p + a { display: inline-block; margin-top: 1rem; }
+.models { display: grid; gap: 1.4rem; }
+.models dt { font-size: 1.13rem; line-height: 1.4; font-weight: 600; margin-bottom: .3rem; }
+.actions { display: flex; flex-wrap: wrap; gap: 1.1rem 1.6rem; align-items: center; margin-top: 1.4rem; }
+.form { display: grid; gap: 1.2rem; max-width: 38rem; margin-top: 1.35rem; }
+.form label { display: grid; gap: .4rem; font-weight: 550; }
+.form :is(input, textarea) { width: 100%; color: var(--ink); background: white; border: 1px solid #778b9d; border-radius: 0; padding: .8rem; }
+.form textarea { resize: vertical; min-height: 7rem; }
+.form .permission { display: flex; gap: .65rem; align-items: flex-start; font-weight: 400; line-height: 1.5; }
+.form .permission input { margin: .2rem 0 0; flex: none; width: 1.2rem; height: 1.2rem; accent-color: var(--navy); }
+.form button { justify-self: start; cursor: pointer; }
+.form button:disabled { opacity: .75; cursor: progress; }
+.form .error { color: #92271f; font-weight: 550; }
+.receipt { margin-top: 1.3rem; padding: 1.15rem; border-left: 3px solid var(--navy); background: #f0f4f7; }
+@media (max-width: 700px) {
+  .section { grid-template-columns: minmax(0, 1fr); gap: .9rem; }
+  .mark { display: none; }
+}

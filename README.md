@@ -8,6 +8,8 @@ Vendors.ca takes commercial vending requests across Canada. Visitors can explore
 
 Each request records its reference, consent version, contact details, service and intent. Partner sharing is optional. Use the geography-review view for locations entered manually. Choose in-house delivery, subcontracted service, a paid referral, or a no-fee referral and assign the responsible partner. After assignment, the inbox can prepare an email for you to review, address, and send. Partner applications and customer inquiries remain separate. Check the inbox for new submissions.
 
+Institutional buyers can use the bilingual [procurement guide](https://vendors.ca/procurement) and send a facility brief through the dedicated procurement option. The [privacy enquiry form](https://vendors.ca/privacy#contact) sends directly to the owner inbox. See the [launch record](docs/launch.md) for evidence, intake verification and rollback.
+
 ## Local development
 
 Use Node.js 22.13 or newer. Run `npm run install:ci`, then `npm run build`. On a fresh local database, apply the migrations in order before trying the forms. For an existing local database, apply only previously unapplied files.

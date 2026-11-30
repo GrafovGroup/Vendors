@@ -1,4 +1,5 @@
 import { hash, json, readObject } from "../_common";
+import { requestIdPattern, sameSite, validToken } from "./guard";
 import {
   provinces,
   services,
@@ -10,8 +11,6 @@ import {
 } from "../../intake/options";
 import { questions, type SiteBrief } from "../../intake/journeys";
 
-const uuid =
-  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const postal =
   /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/;
 const email = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -68,11 +67,24 @@ function intake(data: Record<string, unknown>) {
     (kind !== "service" && kind !== "partner") ||
     (language !== "en" && language !== "fr") ||
     typeof requestId !== "string" ||
-    !uuid.test(requestId) ||
+    !requestIdPattern.test(requestId) ||
     consent !== true
   )
     return null;
   const fields = {} as Record<keyof typeof limits, string>;
+  if (data.intent === "privacy") {
+    const reply = bounded(data.email, limits.email);
+    const details = bounded(data.details, limits.details);
+    if (kind !== "service" || !reply || !email.test(reply) || !details || data.shareWithPartner === true)
+      return null;
+    for (const field of Object.keys(limits)) fields[field as keyof typeof fields] = "";
+    const lead = {
+      ...fields, email: reply, details, kind, language, requestId: requestId.toLowerCase(),
+      consentVersion: "privacy-contact-v1", intent: "privacy", preferredContact: "email",
+      placeId: "", answers: {}, sites: [],
+    };
+    return { ...lead, digestContents: JSON.stringify(lead) };
+  }
   for (const [field, max] of Object.entries(limits)) {
     const value = bounded(data[field], max);
     if (value === null) return null;
@@ -114,7 +126,7 @@ function intake(data: Record<string, unknown>) {
   )
     return null;
   if (
-    ["managed", "switch", "multi-site", "equipment"].includes(intent) &&
+    ["managed", "switch", "multi-site", "equipment", "procurement"].includes(intent) &&
     !hasChoice(services, fields.service)
   )
     return null;
@@ -211,6 +223,7 @@ export async function receiveRequest(
   request: Request,
   db: D1Database | undefined,
 ) {
+  if (!sameSite(request)) return json({ error: "verification_failed" }, 403);
   const data = await readObject(request);
   const lead = data && intake(data);
   if (!lead) return json({ error: "invalid_request" }, 400);
@@ -224,6 +237,15 @@ export async function receiveRequest(
   if (!db) return json({ error: "intake_unavailable" }, 503);
   try {
     const digest = await hash(lead.digestContents);
+    if (!(await validToken(data?.token, lead.requestId, db))) {
+      // A pre-deployment form may be retrying a request already safely received.
+      if (!data?.token) {
+        const previous = await db.prepare("SELECT reference FROM requests WHERE request_id=? AND payload_hash=?")
+          .bind(lead.requestId, digest).first<{ reference: string }>();
+        if (previous) return json({ reference: previous.reference });
+      }
+      return json({ error: "verification_failed" }, 403);
+    }
     const reference =
       "VC-" +
       crypto.randomUUID().slice(0, 18).replaceAll("-", "").toUpperCase();

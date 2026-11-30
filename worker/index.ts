@@ -8,6 +8,12 @@ const worker = {
     env: Cloudflare.Env,
     ctx: ExecutionContext<{ CONNECTORS?: ConnectorBinding }>,
   ) {
+    const url = new URL(request.url);
+    if (url.hostname.toLowerCase() === "www.vendors.ca") {
+      url.host = "vendors.ca";
+      url.protocol = "https:";
+      return Response.redirect(url.href, 308);
+    }
     let binding = ctx.props?.CONNECTORS;
     // Local preview emulates the same request-scoped capability. This branch and
     // the auxiliary service binding are absent from production builds.
@@ -33,7 +39,6 @@ const worker = {
     }
     let applicationRequest = request;
     if (request.method === "GET" || request.method === "HEAD") {
-      const url = new URL(request.url);
       const locale =
         url.searchParams.get("lang") === "fr"
           ? "fr-CA"

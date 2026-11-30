@@ -92,6 +92,9 @@ export default async function ServiceCatalogue({ searchParams }: PageProps) {
               {t.steps.map(([heading, body]) => (
                 <details key={heading}><summary>{heading}</summary><p>{body}</p></details>
               ))}
+              <p><a className="textlink" href={localized("/procurement", french)}>
+                {french ? "Préparer un appel d’offres pour des distributrices" : "Plan a vending tender or pilot"}
+              </a></p>
               <a className="action action-red" href={localized("/request?service=unsure", french)}>{t.request}</a>
             </div>
           </section>
