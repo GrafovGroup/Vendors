@@ -12,6 +12,8 @@ Institutional buyers can submit a multi-facility schedule, download the English 
 
 ## Local development
 
+The [tender board](https://vendors.ca/tenders) lists bilingual buyer-reviewed notices from `data/tender-notices.ts` and checks CanadaBuys open data on demand every six hours. Update the buyer record and review date when the issuer posts an amendment. Deadlines include local time and offset. Run `node --experimental-strip-types scripts/verify-tender-feed.mjs` to check the feed parser, platform filters and cache.
+
 Use Node.js 22.13 or newer. Run `npm run install:ci`, then `npm run build`. On a fresh local database, apply the migrations in order before trying the forms. For an existing local database, apply only previously unapplied files.
 
 ```sh

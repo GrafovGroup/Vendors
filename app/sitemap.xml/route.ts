@@ -18,6 +18,7 @@ export function GET() {
     { path: "/privacy", images: [] },
     { path: "/procurement", images: [] },
     { path: "/procurement/scorecards", images: [] },
+    { path: "/tenders", images: [] },
     { path: "/request", images: ["pages/request.webp"] },
     { path: "/partner", images: ["pages/partner.webp"] },
     ...services.map(({ id }) => ({ path: "/services/" + id, images: ["services/" + id + ".webp"] })),

@@ -51,6 +51,7 @@ export default async function ProcurementPage({ searchParams }: Props) {
               <a className="textlink" href={"/downloads/vending-buyer-" + (french ? "en" : "fr") + ".xlsx"} download hrefLang={french ? "en" : "fr"} lang={french ? "en" : "fr"}>{french ? "English workbook (.xlsx)" : "Classeur français (.xlsx)"}</a>
             </div>
             <ul>
+              <li><a href={localized("/tenders", french)}>{french ? "Consulter les appels d’offres et leurs échéances" : "Find vending tenders and closing dates"}</a></li>
               <li><a href={localized("/procurement/scorecards", french)}>{french ? "Mesurer le service et comparer deux périodes de projet pilote" : "Score service performance and compare two pilot periods"}</a></li>
               <li><a href={localized("/services/concession-supply", french)}>{french ? "Planifier l’approvisionnement en boissons d’un comptoir" : "Plan beverage case delivery for a staffed concession"}</a></li>
             </ul>

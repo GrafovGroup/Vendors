@@ -107,6 +107,7 @@ function SiteFooter({ french }: { french: boolean }) {
         <a href={localized("/procurement", french)}>
           {french ? "Guide d’achat" : "Procurement guide"}
         </a>
+        <a href={localized("/tenders", french)}>{french ? "Appels d’offres" : "Vending tenders"}</a>
         <a href={localized("/about", french)}>{french ? "À propos" : "About us"}</a>
         <a href={localized("/privacy", french)}>{french ? "Confidentialité" : "Privacy"}</a>
       </div>
