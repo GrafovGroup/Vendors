@@ -1,12 +1,16 @@
-// Municipal identifiers match the official CSD records in public/data/places.
+import { townAreas } from "./town-areas";
+import type { TownGuide } from "./guide-content";
+
+// Identifiers match the community records in public/data/places.
 // Metro names follow Statistics Canada's 2021 Census. The guides also include
 // every provincial and territorial capital and each municipality with at least
-// 200,000 residents in the 2021 Census. Other localities use the finder.
+// 200,000 residents in the 2021 Census, alongside the smaller-town guides.
 export type CityArea = {
   province: string;
   slug: string;
   name: string;
   fr?: string;
+  town?: TownGuide;
   places: readonly (readonly [placeId: string, name: string])[];
 };
 
@@ -68,6 +72,7 @@ export const cityAreas: readonly CityArea[] = [
   { province: "SK", slug: "regina", name: "Regina", places: [["c-4706027", "Regina"]] },
   { province: "SK", slug: "saskatoon", name: "Saskatoon", places: [["c-4711066", "Saskatoon"]] },
   { province: "YT", slug: "whitehorse", name: "Whitehorse", places: [["c-6001009", "Whitehorse"]] },
+  ...townAreas,
 ];
 
 export function cityName(city: CityArea, french: boolean) {
@@ -78,10 +83,14 @@ export function cityPath(city: CityArea) {
   return "/coverage/" + city.province.toLowerCase() + "/" + city.slug;
 }
 
-const areasByPlace = new Map(
-  cityAreas.flatMap((area) => area.places.map(([id]) => [area.province + "/" + id, area] as const)),
-);
+export function guidePhotoPath(city: CityArea) {
+  return (city.town ? "towns/" : "cities/") + city.slug;
+}
 
-export function cityForPlace(province: string, placeId: string) {
-  return areasByPlace.get(province + "/" + placeId);
+// The interactive finder needs destinations only. Keep guide copy on the server.
+export function finderGuidePaths(areas: readonly CityArea[]) {
+  return Object.fromEntries(areas.flatMap((area) => area.places.map(([id]) => [
+    area.province + "/" + id,
+    cityPath(area) + (area.places.length > 1 ? "?place=" + id : ""),
+  ])));
 }

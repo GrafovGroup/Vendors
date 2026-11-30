@@ -4,13 +4,14 @@ import { provinces } from "@/lib/provinces";
 import { Finder } from "./finder";
 import { regionPhotoAlts } from "./photo-alts";
 import { localQuestions } from "./regions";
-import { cityAreas, cityName, cityPath } from "./city-index";
-import { cityPhotoAlts } from "./city-photo-alts";
+import { cityAreas, cityName, cityPath, finderGuidePaths, guidePhotoPath } from "./city-index";
+import { guideContent } from "./guide-content";
 import { CoverageSelection, LocationLink } from "./browse-links";
 import styles from "./coverage.module.css";
 
 export type Query = { lang?: string; place?: string; service?: string };
 const featuredCities = ["vancouver", "toronto", "montreal"].map((slug) => cityAreas.find((area) => area.slug === slug)!);
+const featuredTowns = ["MB", "NL", "YT"].map((code) => cityAreas.find((area) => area.town && area.province === code)!);
 export function CoverageView({
   query,
   province,
@@ -22,7 +23,8 @@ export function CoverageView({
   const tr = (en: string, fr: string) => (french ? fr : en);
   const region = province?.[french ? 2 : 1];
   const path = "/coverage" + (province ? "/" + province[0].toLowerCase() : "");
-  const cityPages = province ? cityAreas.filter((area) => area.province === province[0]) : [];
+  const localPages = province ? cityAreas.filter((area) => area.province === province[0])
+    .sort((a, b) => cityName(a, french).localeCompare(cityName(b, french), french ? "fr-CA" : "en-CA")) : [];
   const params = new URLSearchParams();
   if (query.place) params.set("place", query.place);
   if (query.service) params.set("service", query.service);
@@ -83,16 +85,17 @@ export function CoverageView({
             french={french}
             province={province?.[0]}
             placeId={query.place}
+            guidePaths={finderGuidePaths(province ? localPages : cityAreas)}
           />
         </div>
         {!province && (
           <section className={styles.cityHighlights}>
-            <h2>{tr("City vending guides", "Guides de vente automatisée par ville")}</h2>
+            <h2>{tr("City and town vending guides", "Guides de vente automatisée par localité")}</h2>
             <ul>
-              {featuredCities.map((area) => (
-                <li key={area.slug}>
+              {[...featuredCities, ...featuredTowns].map((area) => (
+                <li key={cityPath(area)}>
                   <LocationLink path={cityPath(area)} french={french}>
-                    <VendingPhoto path={"cities/" + area.slug} alt={cityPhotoAlts[area.slug][french ? 1 : 0]}
+                    <VendingPhoto path={guidePhotoPath(area)} alt={guideContent(area, french).alt}
                       sizes="(max-width: 600px) 92vw, (max-width: 1440px) 30vw, 420px" />
                     <span>{cityName(area, french)} <span aria-hidden="true">→</span></span>
                   </LocationLink>
@@ -101,11 +104,12 @@ export function CoverageView({
             </ul>
           </section>
         )}
-        {province && (
-          <section className={styles.regions}>
-            <h2>{tr("Local vending guides", "Guides locaux de vente automatisée")}</h2>
+        {province && [true, false].map((towns) => (
+          <section className={styles.regions} key={towns ? "towns" : "metros"}>
+            <h2>{towns ? tr("Smaller cities and towns", "Petites villes et localités")
+              : tr("City and metro area guides", "Guides des villes et régions métropolitaines")}</h2>
             <ul>
-              {cityPages.map((area) => (
+              {localPages.filter((area) => Boolean(area.town) === towns).map((area) => (
                 <li key={area.slug}>
                   <LocationLink path={cityPath(area)} french={french}>
                     {cityName(area, french)}
@@ -114,7 +118,7 @@ export function CoverageView({
               ))}
             </ul>
           </section>
-        )}
+        ))}
         {province && (
           <section className={styles.regionNote}>
             <h2>

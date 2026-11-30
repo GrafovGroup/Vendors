@@ -12,7 +12,6 @@ import {
   type Place,
 } from "./places";
 import { coverageStatusLabel, currentCoverage } from "@/lib/coverage-status";
-import { cityForPlace, cityPath } from "./city-index";
 import { useCoverageSelection } from "./browse-links";
 import styles from "./coverage.module.css";
 
@@ -23,15 +22,18 @@ type Props = {
   french: boolean;
   province?: string;
   placeId?: string;
+  guidePaths: Record<string, string>;
 };
 
 export function Finder({
   french,
   province = "",
   placeId = "",
+  guidePaths,
 }: Props) {
   const tr = (en: string, fr: string) => (french ? fr : en);
   const searchInput = useRef<HTMLInputElement>(null);
+  const serviceInput = useRef<HTMLSelectElement>(null);
   const [query, setQuery] = useState("");
   const [selection, setSelection] = useCoverageSelection();
   const [limit, setLimit] = useState(10);
@@ -49,9 +51,10 @@ export function Finder({
   const loading = Boolean(scope) && !active;
   const failed = active?.failed;
   useEffect(() => {
-    // A visitor can start typing while the search JavaScript is loading.
+    // Preserve choices made in the server-rendered form before hydration.
     if (searchInput.current) setQuery(searchInput.current.value);
-  }, []);
+    if (serviceInput.current) setSelection(serviceInput.current.value);
+  }, [setSelection]);
   useEffect(() => {
     if (!scope) return;
     let current = true;
@@ -74,7 +77,7 @@ export function Finder({
     placeId && !query
       ? places.find((p) => p.row[0] === placeId)
       : undefined;
-  const selectedArea = selected && cityForPlace(selected.province, selected.row[0]);
+  const selectedGuide = selected && guidePaths[selected.province + "/" + selected.row[0]];
   const approved =
     selected && selection
       ? currentCoverage(selected.province, selected.row[0], selection)
@@ -95,23 +98,23 @@ export function Finder({
   }, [hits]);
   const serviceChoices = services.filter((s) => s[0] !== "unsure");
   function href(path: string, params: Record<string, string> = {}) {
-    const values = new URLSearchParams();
+    const [pathname, search] = path.split("?");
+    const values = new URLSearchParams(search);
     for (const [k, v] of Object.entries({
       ...params,
       service: selection,
       lang: french ? "fr" : "",
     }))
       if (v) values.set(k, v);
-    return path + (values.size ? "?" + values : "");
+    return pathname + (values.size ? "?" + values : "");
   }
   const regionText = (place: Place) =>
     [place.row[3], provinceName(place.province, french)]
       .filter(Boolean)
       .join(" · ");
   function placeLink(place: Place) {
-    const area = cityForPlace(place.province, place.row[0]);
-    if (!area) return href("/coverage/" + place.province.toLowerCase(), { place: place.row[0] });
-    return href(cityPath(area), area.places.length > 1 ? { place: place.row[0] } : {});
+    const guide = guidePaths[place.province + "/" + place.row[0]];
+    return guide ? href(guide) : href("/coverage/" + place.province.toLowerCase(), { place: place.row[0] });
   }
   return (
     <div className={styles.finder} id="community-search">
@@ -139,7 +142,8 @@ export function Finder({
         <label>
           {tr("Service", "Service")}
           <select
-            value={selection}
+            ref={serviceInput}
+            defaultValue={selection}
             onChange={(event) => setSelection(event.target.value)}
           >
             <option value="">
@@ -192,7 +196,7 @@ export function Finder({
                 )
               : tr("Request service here", "Demander un service ici")}
           </a>
-          {selectedArea && (
+          {selectedGuide && (
             <a className={"textlink " + styles.cityGuideLink} href={placeLink(selected)}>
               {tr("View the local vending guide", "Consulter le guide local")}
             </a>

@@ -248,6 +248,21 @@
   padding-top: clamp(2.5rem, 5vw, 4.5rem);
 }
 .cityPlanning > .regionNote { margin: 0; }
+.townPlanning {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  gap: clamp(1.5rem, 5vw, 4.5rem);
+  margin-top: clamp(2.5rem, 5vw, 4.5rem);
+  align-items: start;
+}
+.townPlanning .regionNote { margin-top: 0; }
+.localSource {
+  padding: 1.25rem 1.5rem;
+  background: #f0f4f8;
+  border-top: 2px solid var(--ink);
+}
+.localSource h3 { font-size: 1rem; margin: 0 0 .7rem; }
+.localSource a { line-height: 1.5; overflow-wrap: anywhere; }
 .cityGuideLink { display: inline-block; margin: 1rem; }
 .cityHighlights { margin-top: clamp(2.5rem, 5vw, 4.5rem); }
 .cityHighlights h2 {
@@ -279,7 +294,7 @@
   .cityHighlights ul { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 760px) {
-  .cityHero, .cityPlanning { grid-template-columns: minmax(0, 1fr); }
+  .cityHero, .cityPlanning, .townPlanning { grid-template-columns: minmax(0, 1fr); }
 }
 .sources p {
   font-size: 0.94rem;

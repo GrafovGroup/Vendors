@@ -6,10 +6,8 @@ import { coverageStatusLabel, currentCoverage } from "@/lib/coverage-status";
 import { pageMetadata, siteOrigin } from "@/lib/page-metadata";
 import { provinces } from "@/lib/provinces";
 import { services } from "@/lib/services";
-import { cityAreas, cityName, cityPath } from "../../city-index";
-import { cityGuides } from "../../city-guides";
-import { cityPhotoAlts } from "../../city-photo-alts";
-import { cityDetailAlts } from "../../city-detail-alts";
+import { cityAreas, cityName, cityPath, guidePhotoPath } from "../../city-index";
+import { guideContent } from "../../guide-content";
 import type { Query } from "../../coverage-view";
 import styles from "../../coverage.module.css";
 
@@ -28,11 +26,11 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   if (!area) return {};
   const french = query.lang === "fr";
   const name = cityName(area, french);
-  const title = french ? name + " | Services de distributrices" : "Vending services in " + name;
-  const description = cityGuides[area.slug][french ? "fr" : "en"];
+  const locationLabel = area.town ? name + ", " + area.province : name;
+  const title = french ? locationLabel + " | Services de distributrices" : "Vending services in " + locationLabel;
+  const { intro: description, alt } = guideContent(area, french);
   const url = siteOrigin + localized(cityPath(area), french);
-  const image = siteOrigin + "/images/cities/" + area.slug + ".webp";
-  const alt = cityPhotoAlts[area.slug][french ? 1 : 0];
+  const image = siteOrigin + "/images/" + guidePhotoPath(area) + ".webp";
   return {
     ...pageMetadata(cityPath(area), french, title, description),
     openGraph: {
@@ -55,7 +53,7 @@ export default async function CityPage({ params, searchParams }: Props) {
   const name = cityName(area, french);
   const region = provinces.find(([code]) => code === area.province)!;
   const regionPath = "/coverage/" + location.province;
-  const info = cityGuides[area.slug];
+  const info = guideContent(area, french);
   const place = area.places.find(([id]) => id === query.place) || area.places[0];
   const service = services.find((item) => item.id === query.service);
   const selectedService = service ? "?service=" + service.id : "";
@@ -64,7 +62,7 @@ export default async function CityPage({ params, searchParams }: Props) {
   if (service) pageParams.set("service", service.id);
   const headerPath = cityPath(area) + (pageParams.size ? "?" + pageParams : "");
   const requestPath = (municipality: typeof place) => {
-    const city = area.places.length === 1 ? name : municipality[1];
+    const city = area.places.length === 1 && !area.town ? name : municipality[1];
     const values = new URLSearchParams({ city, province: area.province, placeId: municipality[0] });
     if (service) values.set("service", service.id);
     return "/request?" + values;
@@ -89,7 +87,7 @@ export default async function CityPage({ params, searchParams }: Props) {
           <div>
             <p className="eyebrow">{tr("Commercial vending services", "Services de distributrices commerciales")}</p>
             <h1>{name}</h1>
-            <p className={styles.cityIntro}>{info[lang]}</p>
+            <p className={styles.cityIntro}>{info.intro}</p>
             <a href={localized(requestPath(place), french)} className="action action-red">
               {cta}{area.places.length > 1 ? " · " + subject : ""}
             </a>
@@ -99,8 +97,12 @@ export default async function CityPage({ params, searchParams }: Props) {
                 ? coverageStatusLabel(approved.status, french) + " · " + approved[lang]
                 : tr("Availability on request", "Disponibilité sur demande")}
             </p>}
+            {area.town && !service && <p className={styles.cityStatus}>{tr(
+              "We’ll confirm the refill route and delivery costs for your address.",
+              "Nous confirmerons la tournée de remplissage et les frais de livraison à votre adresse.",
+            )}</p>}
           </div>
-          <VendingPhoto path={"cities/" + area.slug} alt={cityPhotoAlts[area.slug][french ? 1 : 0]}
+          <VendingPhoto path={guidePhotoPath(area)} alt={info.alt}
             sizes="(max-width: 760px) 92vw, (max-width: 1440px) 42vw, 590px"
             className={styles.cityPhoto} priority />
         </section>
@@ -120,20 +122,24 @@ export default async function CityPage({ params, searchParams }: Props) {
           })}</ul>
           <a className="textlink" href={localized("/services", french)}>{tr("Explore all vending services", "Voir tous les services de distributrices")}</a>
         </section>
-        <section className={styles.cityPlanning}>
+        <section className={info.source ? styles.townPlanning : styles.cityPlanning}>
           <div className={styles.regionNote}>
-          <h2>{tr("Planning a delivery", "Préparer la livraison")}</h2>
-          <p>{tr(
-            "Send us your site address, expected daily use and receiving hours. We’ll check equipment, refill frequency and delivery costs for that location before preparing a quote.",
-            "Indiquez l’adresse du site, l’utilisation quotidienne prévue et vos heures de réception. Nous vérifierons l’équipement, la fréquence des visites et les frais de livraison à cette adresse avant de préparer une soumission.",
-          )}</p>
-          <a className="textlink" href={localized(regionPath + selectedService, french) + "#community-search"}>
-            {tr("Find another city or small town", "Chercher une autre ville ou un village")}
-          </a>
+            <h2>{tr("Planning a delivery", "Préparer la livraison")}</h2>
+            <p>{info.tip || tr(
+              "Send us your site address, expected daily use and receiving hours. We’ll check equipment, refill frequency and delivery costs for that location before preparing a quote.",
+              "Indiquez l’adresse du site, l’utilisation quotidienne prévue et vos heures de réception. Nous vérifierons l’équipement, la fréquence des visites et les frais de livraison à cette adresse avant de préparer une soumission.",
+            )}</p>
+            <a className="textlink" href={localized(regionPath + selectedService, french) + "#community-search"}>
+              {tr("Find another city or small town", "Chercher une autre ville ou un village")}
+            </a>
           </div>
-          <VendingPhoto path={"cities/" + area.slug + "-detail"} alt={cityDetailAlts[area.slug][french ? 1 : 0]}
+          {info.source && <aside className={styles.localSource}>
+            <h3>{tr("Local reference", "Référence locale")}</h3>
+            <a className="textlink" href={info.source.url}>{info.source.label}</a>
+          </aside>}
+          {info.detailAlt && <VendingPhoto path={guidePhotoPath(area) + "-detail"} alt={info.detailAlt}
             sizes="(max-width: 760px) 92vw, (max-width: 1440px) 38vw, 535px"
-            className={styles.cityPhoto} />
+            className={styles.cityPhoto} />}
         </section>
       </main>
       <SiteFooter french={french} />

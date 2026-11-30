@@ -1,7 +1,7 @@
 import { provinces } from "@/lib/provinces";
 import { services } from "@/lib/services";
 import { siteOrigin } from "@/lib/page-metadata";
-import { cityAreas, cityPath } from "@/app/coverage/city-index";
+import { cityAreas, cityPath, guidePhotoPath } from "@/app/coverage/city-index";
 
 type Entry = { path: string; images: string[] };
 
@@ -16,10 +16,12 @@ export function GET() {
       const id = code.toLowerCase();
       return { path: "/coverage/" + id, images: ["regions/" + id + ".webp"] };
     }),
-    ...cityAreas.map((area) => ({
-      path: cityPath(area),
-      images: ["cities/" + area.slug + ".webp", "cities/" + area.slug + "-detail.webp"],
-    })),
+    ...cityAreas.map((area) => {
+      const photo = guidePhotoPath(area);
+      const images = [photo + ".webp"];
+      if (!area.town) images.push(photo + "-detail.webp");
+      return { path: cityPath(area), images };
+    }),
   ];
   const urls = routes.flatMap(({ path, images }) => {
     const en = siteOrigin + path;
