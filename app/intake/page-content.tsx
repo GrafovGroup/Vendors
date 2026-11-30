@@ -43,7 +43,6 @@ export async function IntakePage({
   return (
     <IntakeForm
       kind={kind}
-      initialFrench={value("lang") === "fr"}
       initial={{
         city: value("city").slice(0, 160),
         province: value("province").toUpperCase(),

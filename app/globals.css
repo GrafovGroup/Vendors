@@ -26,6 +26,9 @@ html {
 }
 body {
   margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100svh;
 }
 button,
 input,
@@ -61,6 +64,10 @@ img {
 .home :where(h1, h2, h3, p) {
   margin: 0;
 }
+.missing-page { padding-block: clamp(3rem, 9vw, 8rem); }
+.missing-page h1 { margin: 0; font-size: clamp(2.8rem, 6vw, 5.5rem); font-weight: 460; letter-spacing: -.055em; }
+.missing-page p { margin-block: 1rem 1.6rem; color: var(--muted); }
+.missing-page .action { margin: 0 1.5rem .75rem 0; }
 .skip-link {
   position: absolute;
   z-index: 20;
@@ -91,6 +98,7 @@ img {
   position: relative;
   z-index: 5;
   padding-inline: var(--gut);
+  padding-block: clamp(.65rem, 1.4vw, 1.35rem);
 }
 .navrow {
   display: flex;
@@ -99,6 +107,9 @@ img {
   padding: 0.5rem;
   padding-left: 1.15rem;
   min-height: 4.5rem;
+  max-width: calc(1600px - 2 * var(--gut));
+  border: 1px solid #ffffff40;
+  background: #0a2440;
 }
 .navrow > .brand {
   margin-right: auto;
@@ -200,19 +211,6 @@ img {
 .home {
   position: relative;
 }
-.home .site-header {
-  position: absolute;
-  width: 100%;
-  top: clamp(0.75rem, 1.7vw, 1.6rem);
-  left: 0;
-  background: transparent;
-}
-.home .navrow {
-  max-width: calc(1600px - 2 * var(--gut));
-  border: 1px solid #ffffff40;
-  background: #061d37a6;
-  backdrop-filter: blur(10px);
-}
 .hero {
   position: relative;
   isolation: isolate;
@@ -252,8 +250,8 @@ img {
   width: calc(100% - 2 * var(--gut));
   max-width: calc(1600px - 2 * var(--gut));
   margin: 0 auto;
-  min-height: clamp(43rem, 88svh, 62rem);
-  padding-top: clamp(8.9rem, 10.7vw, 12rem);
+  min-height: clamp(36rem, 76svh, 55rem);
+  padding-top: clamp(2.7rem, 4.3vw, 5rem);
   border-inline: 1px solid #ffffff35;
 }
 .hero-frame::before {
@@ -518,6 +516,7 @@ img {
   padding: 0.8rem 0 1.15rem;
 }
 .site-footer {
+  margin-top: auto;
   background: #061c34;
   color: white;
 }
@@ -591,8 +590,8 @@ img {
     padding: 0.65rem 0.95rem;
   }
   .hero-frame {
-    min-height: clamp(40rem, 84svh, 54rem);
-    padding-top: 8.75rem;
+    min-height: clamp(34rem, 73svh, 48rem);
+    padding-top: 3rem;
   }
   .hero h1 {
     font-size: clamp(3.8rem, 8.5vw, 5.3rem);
@@ -611,12 +610,9 @@ img {
   .site-header {
     padding-inline: 0.75rem;
   }
-  .home .site-header {
-    top: 0.65rem;
-  }
   .hero-photo {
-    top: 6.5rem;
-    height: calc(100% - 6.5rem);
+    top: 1rem;
+    height: calc(100% - 1rem);
     object-position: 79% center;
     mask-image: linear-gradient(to bottom, transparent, black 13%);
   }
@@ -627,8 +623,8 @@ img {
   }
   .hero-frame {
     width: calc(100% - 1.5rem);
-    min-height: clamp(43rem, 90svh, 54rem);
-    padding-top: clamp(7.2rem, 18vw, 9rem);
+    min-height: clamp(37.5rem, 79svh, 48.5rem);
+    padding-top: clamp(1.7rem, 6vw, 3.5rem);
   }
   .hero-frame::before {
     background-size: 50% 100%;

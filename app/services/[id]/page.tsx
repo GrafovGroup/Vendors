@@ -1,7 +1,7 @@
 import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { localized, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { localized } from "@/components/site-chrome";
 import { services } from "@/lib/services";
 import { pageMetadata } from "@/lib/page-metadata";
 import { servicePhotoAlts } from "../photo-alts";
@@ -44,12 +44,10 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
   const t = text[lang];
   const guide = guides[service.id];
   const info = guide[lang];
-  const path = "/services/" + service.id;
   const request = localized("/request?service=" + service.id, french);
   const topics = [[t.fit, info.fit], [t.operation, info.operation], [t.terms, info.terms]];
   return (
     <div lang={lang}>
-      <SiteHeader french={french} path={path} />
       <main id="main" className={styles.main}>
         <div className={styles.introBand}>
           <div className={`wrapper ${styles.detailCover}`}>
@@ -94,7 +92,6 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
           </section>
         </div>
       </main>
-      <SiteFooter french={french} />
     </div>
   );
 }

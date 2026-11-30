@@ -1,20 +1,25 @@
 import { Brand } from "./brand";
 import { MobileMenu } from "./mobile-menu";
+import type { ReactNode } from "react";
 
 export function localized(path: string, french: boolean) {
   if (!french) return path;
   return path + (path.includes("?") ? "&" : "?") + "lang=fr";
 }
 
-export function SiteHeader({
-  french,
-  path,
-  requestPath = "/request",
-}: {
+type FrameProps = {
   french: boolean;
   path: string;
   requestPath?: string;
-}) {
+  onLanguageChange?: () => void;
+};
+
+function SiteHeader({
+  french,
+  path,
+  requestPath = "/request",
+  onLanguageChange,
+}: FrameProps) {
   const links = [
     ["/services", "Services", "Services"],
     ["/coverage", "Service areas", "Régions"],
@@ -53,6 +58,11 @@ export function SiteHeader({
               hrefLang={french ? "en" : "fr"}
               lang={french ? "en" : "fr"}
               aria-label={french ? "English" : "Français"}
+              onClick={onLanguageChange && ((event) => {
+                if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                onLanguageChange();
+              })}
             >
               {french ? "EN" : "FR"}
             </a>
@@ -75,7 +85,7 @@ export function SiteHeader({
   );
 }
 
-export function SiteFooter({ french }: { french: boolean }) {
+function SiteFooter({ french }: { french: boolean }) {
   return (
     <footer className="site-footer">
       <div className="wrapper footer-row">
@@ -97,4 +107,12 @@ export function SiteFooter({ french }: { french: boolean }) {
       </div>
     </footer>
   );
+}
+
+export function SiteFrame({ children, ...props }: FrameProps & { children: ReactNode }) {
+  return <>
+    <SiteHeader {...props} />
+    {children}
+    <SiteFooter french={props.french} />
+  </>;
 }

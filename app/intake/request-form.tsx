@@ -8,7 +8,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
-import { Brand } from "@/components/brand";
+import { useIntakeFrench } from "./intake-frame";
 import {
   headcounts,
   provinces,
@@ -25,7 +25,6 @@ import styles from "./intake.module.css";
 
 type Props = {
   kind: IntakeKind;
-  initialFrench: boolean;
   initial: {
     city: string;
     province: string;
@@ -84,9 +83,9 @@ function Select({
   );
 }
 
-export function IntakeForm({ kind, initialFrench, initial }: Props) {
+export function IntakeForm({ kind, initial }: Props) {
   const partner = kind === "partner";
-  const [french, setFrench] = useState(initialFrench);
+  const french = useIntakeFrench();
   const [intent, setIntent] = useState(
     partner
       ? "partner"
@@ -133,34 +132,8 @@ export function IntakeForm({ kind, initialFrench, initial }: Props) {
     if (fields.get("contact") === "phone") setContact("phone");
   }, []);
   useEffect(() => {
-    document.documentElement.lang = french ? "fr-CA" : "en-CA";
-  }, [french]);
-  useEffect(() => {
     if (reference) successHeading.current?.focus();
   }, [reference]);
-  function switchLanguage() {
-    const url = new URL(window.location.href);
-    if (french) url.searchParams.delete("lang");
-    else url.searchParams.set("lang", "fr");
-    window.history.replaceState(window.history.state, "", url);
-    const alternate = document.querySelector<HTMLLinkElement>(
-      'link[hreflang="' + (french ? "en-CA" : "fr-CA") + '"]',
-    );
-    if (alternate)
-      document
-        .querySelector('link[rel="canonical"]')
-        ?.setAttribute("href", alternate.href);
-    document.title =
-      (partner
-        ? french
-          ? "Become a partner"
-          : "Devenir partenaire"
-        : french
-          ? "Request service"
-          : "Demander un service") + " | Vendors.ca";
-    setFrench(!french);
-  }
-
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (inFlight.current) return;
@@ -240,23 +213,8 @@ export function IntakeForm({ kind, initialFrench, initial }: Props) {
 
   return (
     <div className={styles.shell} lang={french ? "fr" : "en"}>
-      <header className={styles.header}>
-        <div className={styles.headerInner}>
-          <Brand href={home} />
-          <nav aria-label={t("Page navigation", "Navigation de la page")}>
-            <a href={home}>{t("Home", "Accueil")}</a>
-            <button
-              type="button"
-              lang={french ? "en" : "fr"}
-              onClick={switchLanguage}
-            >
-              {french ? "English" : "Français"}
-            </button>
-          </nav>
-        </div>
-      </header>
       {reference ? (
-        <main className={styles.success}>
+        <main id="main" tabIndex={-1} className={styles.success}>
           <span className={styles.successMark} aria-hidden="true">
             ✓
           </span>
@@ -298,7 +256,7 @@ export function IntakeForm({ kind, initialFrench, initial }: Props) {
           </a>
         </main>
       ) : (
-        <main className={styles.main}>
+        <main id="main" tabIndex={-1} className={styles.main}>
           <div className={styles.sidebar}>
             <div className={styles.intro}>
               <h1>

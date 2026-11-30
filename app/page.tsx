@@ -1,4 +1,3 @@
-import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
 import {
@@ -190,7 +189,6 @@ export default async function Home({ searchParams }: Search) {
         logo: "https://vendors.ca/brand/emblem-512.png",
         areaServed: { "@type": "Country", name: "Canada" },
       }) }} />
-      <SiteHeader french={french} path="/" />
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">
           <img
@@ -328,7 +326,6 @@ export default async function Home({ searchParams }: Search) {
           </aside>
         </section>
       </main>
-      <SiteFooter french={french} />
     </div>
   );
 }

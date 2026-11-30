@@ -1,6 +1,6 @@
 import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
-import { SiteHeader, SiteFooter, localized } from "@/components/site-chrome";
+import { localized } from "@/components/site-chrome";
 import { pageMetadata } from "@/lib/page-metadata";
 import { services, type ServiceId } from "@/lib/services";
 import styles from "./industries.module.css";
@@ -134,7 +134,6 @@ export default async function Industries({ searchParams }: Props) {
   const fr = (await searchParams).lang === "fr";
   return (
     <div lang={fr ? "fr" : "en"}>
-      <SiteHeader french={fr} path="/industries" />
       <main id="main" className={"wrapper " + styles.main}>
         <div className={styles.cover}>
           <div>
@@ -185,7 +184,6 @@ export default async function Industries({ searchParams }: Props) {
           {fr ? "Demander un service" : "Request service"}
         </a>
       </main>
-      <SiteFooter french={fr} />
     </div>
   );
 }

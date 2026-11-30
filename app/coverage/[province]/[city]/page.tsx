@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { localized, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { localized } from "@/components/site-chrome";
 import { VendingPhoto } from "@/components/vending-photo";
 import { coverageStatusLabel, currentCoverage } from "@/lib/coverage-status";
 import { pageMetadata, siteOrigin } from "@/lib/page-metadata";
 import { provinces } from "@/lib/provinces";
 import { services } from "@/lib/services";
-import { cityAreas, cityName, cityPath, guidePhotoPath } from "../../city-index";
+import { cityAreas, cityName, cityPath, cityQuotePath, guidePhotoPath } from "../../city-index";
 import { guideContent } from "../../guide-content";
 import type { Query } from "../../coverage-view";
 import styles from "../../coverage.module.css";
@@ -57,16 +57,7 @@ export default async function CityPage({ params, searchParams }: Props) {
   const place = area.places.find(([id]) => id === query.place) || area.places[0];
   const service = services.find((item) => item.id === query.service);
   const selectedService = service ? "?service=" + service.id : "";
-  const pageParams = new URLSearchParams();
-  if (area.places.length > 1 && query.place === place[0]) pageParams.set("place", place[0]);
-  if (service) pageParams.set("service", service.id);
-  const headerPath = cityPath(area) + (pageParams.size ? "?" + pageParams : "");
-  const requestPath = (municipality: typeof place) => {
-    const city = area.places.length === 1 && !area.town ? name : municipality[1];
-    const values = new URLSearchParams({ city, province: area.province, placeId: municipality[0] });
-    if (service) values.set("service", service.id);
-    return "/request?" + values;
-  };
+  const requestPath = (municipality: typeof place) => cityQuotePath(area, municipality, french, service?.id);
   const approved = service && currentCoverage(area.province, place[0], service.id);
   const subject = area.places.length > 1 ? place[1] : name;
   const cta = approved?.status === "unavailable"
@@ -74,7 +65,6 @@ export default async function CityPage({ params, searchParams }: Props) {
     : tr("Request service", "Demander un service");
   return (
     <div lang={lang}>
-      <SiteHeader french={french} path={headerPath} requestPath={requestPath(place)} />
       <main id="main" className={"wrapper " + styles.main}>
         <nav aria-label={tr("Breadcrumb", "Fil d’Ariane")} className={styles.crumb}>
           <a href={localized("/coverage" + selectedService, french)}>{tr("Service areas", "Régions")}</a>
@@ -142,7 +132,6 @@ export default async function CityPage({ params, searchParams }: Props) {
             className={styles.cityPhoto} />}
         </section>
       </main>
-      <SiteFooter french={french} />
     </div>
   );
 }

@@ -1,6 +1,6 @@
 import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
-import { localized, SiteFooter, SiteHeader } from "@/components/site-chrome";
+import { localized } from "@/components/site-chrome";
 import { services } from "@/lib/services";
 import { pageMetadata } from "@/lib/page-metadata";
 import { guides } from "./details";
@@ -57,7 +57,6 @@ export default async function ServiceCatalogue({ searchParams }: PageProps) {
   const t = content[lang];
   return (
     <div lang={lang}>
-      <SiteHeader french={french} path="/services" />
       <main id="main" className={styles.main}>
         <div className={styles.introBand}>
           <div className={`wrapper ${styles.cover}`}>
@@ -98,7 +97,6 @@ export default async function ServiceCatalogue({ searchParams }: PageProps) {
           </section>
         </div>
       </main>
-      <SiteFooter french={french} />
     </div>
   );
 }

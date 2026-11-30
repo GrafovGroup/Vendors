@@ -1,5 +1,5 @@
 import { VendingPhoto } from "@/components/vending-photo";
-import { SiteHeader, SiteFooter, localized } from "@/components/site-chrome";
+import { localized } from "@/components/site-chrome";
 import { provinces } from "@/lib/provinces";
 import { Finder } from "./finder";
 import { regionPhotoAlts } from "./photo-alts";
@@ -22,18 +22,10 @@ export function CoverageView({
   const french = query.lang === "fr";
   const tr = (en: string, fr: string) => (french ? fr : en);
   const region = province?.[french ? 2 : 1];
-  const path = "/coverage" + (province ? "/" + province[0].toLowerCase() : "");
   const localPages = province ? cityAreas.filter((area) => area.province === province[0])
     .sort((a, b) => cityName(a, french).localeCompare(cityName(b, french), french ? "fr-CA" : "en-CA")) : [];
-  const params = new URLSearchParams();
-  if (query.place) params.set("place", query.place);
-  if (query.service) params.set("service", query.service);
   return (
     <div lang={french ? "fr" : "en"}>
-      <SiteHeader
-        french={french}
-        path={path + (params.size ? "?" + params : "")}
-      />
       <CoverageSelection initialService={query.service || ""}>
       <main id="main" className={"wrapper " + styles.main}>
         <nav
@@ -191,7 +183,6 @@ export function CoverageView({
         </details>
       </main>
       </CoverageSelection>
-      <SiteFooter french={french} />
     </div>
   );
 }

@@ -83,6 +83,13 @@ export function cityPath(city: CityArea) {
   return "/coverage/" + city.province.toLowerCase() + "/" + city.slug;
 }
 
+export function cityQuotePath(area: CityArea, place: CityArea["places"][number], french: boolean, service?: string) {
+  const city = area.places.length === 1 && !area.town ? cityName(area, french) : place[1];
+  const values = new URLSearchParams({ city, province: area.province, placeId: place[0] });
+  if (service) values.set("service", service);
+  return "/request?" + values;
+}
+
 export function guidePhotoPath(city: CityArea) {
   return (city.town ? "towns/" : "cities/") + city.slug;
 }

@@ -1,57 +1,14 @@
 .shell {
   --accent: var(--red);
-  min-height: 100svh;
+  flex: 1;
   background: #f4f6f9;
   color: var(--ink);
   font-family: inherit;
   line-height: 1.5;
 }
-.header {
-  color: #fff;
-  background: var(--ink);
-  border-bottom: 1px solid var(--ink);
-}
-.headerInner,
 .main {
   width: min(100% - 3rem, 80rem);
   margin-inline: auto;
-}
-.headerInner {
-  min-height: 5rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.headerInner > a {
-  color: #fff;
-}
-.header nav {
-  display: flex;
-  align-items: center;
-  gap: clamp(0.6rem, 2.5vw, 2.25rem);
-}
-.header nav a,
-.header nav button {
-  color: #fff;
-  background: transparent;
-  border: 0;
-  font: inherit;
-  font-size: 0.9375rem;
-  font-weight: 650;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  cursor: pointer;
-  text-decoration: none;
-}
-.header nav button {
-  border-left: 1px solid #6e839b;
-  padding-inline-start: clamp(0.6rem, 2.5vw, 2.25rem);
-}
-.header nav :is(a, button):hover {
-  text-decoration: underline;
-  text-underline-offset: 0.2em;
 }
 .main {
   display: grid;
@@ -305,12 +262,8 @@
   }
 }
 @media (max-width: 520px) {
-  .headerInner,
   .main {
     width: calc(100% - 2rem);
-  }
-  .headerInner {
-    min-height: 4rem;
   }
   .main {
     padding-block: 2rem;

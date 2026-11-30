@@ -33,12 +33,14 @@ const worker = {
     }
     let applicationRequest = request;
     if (request.method === "GET" || request.method === "HEAD") {
+      const url = new URL(request.url);
       const locale =
-        new URL(request.url).searchParams.get("lang") === "fr"
+        url.searchParams.get("lang") === "fr"
           ? "fr-CA"
           : "en-CA";
       const headers = new Headers(request.headers);
       headers.set("x-vendors-locale", locale);
+      headers.set("x-vendors-path", url.pathname + url.search);
       applicationRequest = new Request(request, { headers });
     }
     return runWithConnectorBinding(binding, () =>
