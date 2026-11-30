@@ -11,7 +11,7 @@ import styles from "../services.module.css";
 
 type PageProps = { params: Promise<{ id: string }>; searchParams: Promise<{ lang?: string }> };
 const purchasingTopics: Partial<Record<ServiceId, string>> = {
-  vending: "service-levels", drinks: "facility-brief", assortments: "menu",
+  vending: "service-levels", drinks: "facility-brief", assortments: "menu", "concession-supply": "commercial-terms",
   "fresh-food": "menu", "frozen-food": "installation", coffee: "menu",
   "smart-fridges": "payments-and-reporting", markets: "commercial-terms", equipment: "installation",
 };
@@ -91,6 +91,7 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
               {purchasingTopic && <section>
                 <h2>{french ? "Pour un appel d’offres" : "For a vending tender"}</h2>
                 <p><a className="textlink" href={localized("/procurement", french) + "#" + purchasingTopic.id}>{purchasingTopic.title}</a></p>
+                {service.id === "concession-supply" && <p><a className="textlink" href={localized("/request?intent=procurement&service=concession-supply", french)}>{french ? "Décrire plusieurs comptoirs ou établissements" : "Request supply for multiple counters or facilities"}</a></p>}
               </section>}
             </div>
           </div>

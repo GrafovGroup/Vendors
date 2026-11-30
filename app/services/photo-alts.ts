@@ -1,6 +1,10 @@
 import type { ServiceId } from "@/lib/services";
 
 export const servicePhotoAlts: Record<ServiceId, [string, string]> = {
+  "concession-supply": [
+    "An attendant restocks a concession beverage cooler from a case behind an arena counter.",
+    "Une employée garnit le réfrigérateur à boissons d’un comptoir d’aréna à partir d’une caisse.",
+  ],
   "vending": [
     "A snack and drink machine in a brick-walled break room.",
     "Une distributrice de collations et de boissons dans une salle de pause aux murs de briques.",

@@ -47,7 +47,24 @@ export const guides: Record<ServiceId, Guide> = {
       operation: "Discutez des livraisons pendant les canicules ou les événements, de la surveillance du froid et des produits de remplacement.",
       terms: "Demandez les prix par format. Signalez toute entente d’exclusivité ou politique de l’établissement avant de demander une marque précise.",
     },
-    related: ["vending", "water"],
+    related: ["vending", "water", "concession-supply"],
+  },
+  "concession-supply": {
+    en: {
+      intro: "Order beverage cases and plan cooler service for a staffed arena, pool or recreation counter. Your staff sell across the counter. We confirm delivery, equipment and service options for each facility.",
+      choices: ["Case delivery of water, sparkling drinks, juice and sports drinks in approved sizes", "Glass-door display coolers, undercounter refrigeration or supply to an existing cooler", "Standing orders for regular hours and pre-booked deliveries for tournaments or seasonal peaks"],
+      fit: "Send the counter’s opening hours, case storage capacity, receiving entrance and event calendar. Identify who can accept a delivery, stock the display and approve a substitute when a product is short.",
+      operation: "Agree on order cut-offs, minimum quantities, delivery windows and returns. Assign cooler ownership, installation, cleaning, temperature checks, repair and replacement. Include a contact for shortages before a busy event.",
+      terms: "Compare case price, pack size, unit cost, deposits, tax, delivery fees and credits for returns. List permitted brands and categories by counter or machine. Keep wholesale purchases and vending commission on separate lines. Record any cash or product sponsorship separately.",
+    },
+    fr: {
+      intro: "Planifiez la livraison de boissons en caisses et l’entretien des réfrigérateurs pour un comptoir d’aréna, de piscine ou de centre de loisirs. Votre personnel assure la vente au comptoir. Nous confirmons les options de livraison, d’équipement et d’entretien pour chaque établissement.",
+      choices: ["Livraison d’eau, d’eau pétillante, de jus et de boissons pour sportifs en caisses, dans les formats approuvés", "Réfrigérateurs de présentation vitrés, appareils sous le comptoir ou approvisionnement d’un appareil existant", "Commandes régulières et livraisons prévues pour les tournois ou la haute saison"],
+      fit: "Indiquez les heures d’ouverture, l’espace d’entreposage, l’entrée de livraison et le calendrier des activités. Précisez qui reçoit les caisses, garnit le réfrigérateur et autorise une substitution en cas de pénurie.",
+      operation: "Convenez des heures limites de commande, des quantités minimales, des plages de livraison et des retours. Précisez à qui appartient le réfrigérateur et qui assure l’installation, le nettoyage, le suivi des températures, les réparations et le remplacement. Désignez un contact en cas de rupture avant un événement.",
+      terms: "Comparez le prix par caisse et par unité, le nombre d’unités, la consigne, les taxes, les frais de livraison et les crédits de retour. Précisez les marques et catégories autorisées par comptoir ou appareil. Inscrivez séparément les achats en gros, les commissions sur les ventes en distributrice et les commandites en argent ou en produits.",
+    },
+    related: ["drinks", "events", "assortments"],
   },
   "fresh-food": {
     en: {

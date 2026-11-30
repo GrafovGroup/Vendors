@@ -86,6 +86,53 @@ try {
   assert.equal(await db.prepare("SELECT owner FROM requests WHERE reference=?").bind(reference).first("owner"), "Local QA reviewer");
   assert.equal(await db.prepare("SELECT count(*) FROM requests").first("count(*)"), 2);
 
+  const arena = {
+    city: quote.city, province: quote.province, site: "North <Arena>", service: quote.service, shifts: "",
+    facility: {channel:"both", snackMachines:2, beverageMachines:0, comboMachines:1, coolers:3,
+      hours:"Delivery before 8 a.m.", peaks:"Winter tournaments", restrictions:"Confirm beverage rights", startDate:"2028-02-29"},
+  };
+  const pool = {
+    city:"Lévis", province:"QC", site:"Piscine du quartier", service:"vending", shifts:"",
+    facility:{channel:"vending", otherMachines:1, hours:"Ouvert les fins de semaine"},
+  };
+  const procurement = {...quote, requestId:randomUUID(), facilityVersion:1, language:"fr", sites:[arena,pool]};
+  const facilityToken = await issue(procurement.requestId);
+  async function submitSchedule(changes) {
+    return post("/api/requests", {...procurement, token:facilityToken, ...changes});
+  }
+  for (const sites of [[], Array(21).fill(arena), [{...arena, city:"Wrong city"}],
+    [{...arena, facility:null}], [{...arena, facility:{channel:"unknown"}}],
+    [{...arena, facility:{channel:"both", coolers:-1}}], [{...arena, facility:{channel:"both", coolers:1.5}}],
+    [{...arena, facility:{channel:"both", startDate:"2027-02-29"}}]]) {
+    assert.equal((await submitSchedule({sites})).status, 400);
+  }
+  const scheduled = await submitSchedule({sites:[{...arena, assignee:"Untrusted input", route:"paid_referral"},pool]});
+  assert.equal(scheduled.status, 201);
+  const facilityRef = (await scheduled.json()).reference;
+  assert.equal((await (await submitSchedule({})).json()).reference, facilityRef);
+  const savedSchedule = await db.prepare("SELECT id,sites FROM requests WHERE reference=?").bind(facilityRef).first();
+  assert.deepEqual(JSON.parse(savedSchedule.sites), [arena,pool]);
+  const listing = await worker.dispatchFetch(origin + "/operations", {headers:inboxAuth});
+  const facilityArticle = (await listing.text()).split("<article>").find(article => article.includes(facilityRef)).split("</article>")[0];
+  for (const fact of ["North &lt;Arena&gt;", "Facility 2", "Piscine du quartier", "Vending and concession supply",
+    "Concession coolers</dt><dd>3", "Beverage machines</dt><dd>0", "Winter tournaments", "Delivery before 8 a.m.",
+    "Confirm beverage rights", "2028-02-29", "Ouvert les fins de semaine"]) assert.ok(facilityArticle.includes(fact), fact);
+  assert.ok(!facilityArticle.includes("mailto:"));
+  const siteUpdate = (fields) => worker.dispatchFetch(origin + "/operations", {
+    method:"POST", headers:{...inboxAuth, Origin:origin, "Content-Type":"application/x-www-form-urlencoded"},
+    body:new URLSearchParams({id:String(savedSchedule.id), revision:"0", siteIndex:"1", siteDecision:"pending", ...fields}),
+    redirect:"manual",
+  });
+  assert.equal((await siteUpdate({fulfillment:"paid_referral", assignedTo:"Synthetic partner", handoff:"on"})).status, 403);
+  assert.equal((await siteUpdate({fulfillment:"in_house", workNotes:"Check site access"})).status, 303);
+  const updatedSites = JSON.parse(await db.prepare("SELECT sites FROM requests WHERE id=?").bind(savedSchedule.id).first("sites"));
+  assert.deepEqual(updatedSites[0], arena);
+  assert.deepEqual(updatedSites[1].facility, pool.facility);
+  for (const size of [1,20]) {
+    const requestId = randomUUID();
+    assert.equal((await submitSchedule({requestId, token:await issue(requestId), sites:Array(size).fill(arena)})).status, 201);
+  }
+
   // Fill the current network bucket to the configured limit, then exercise the actual rejection.
   await db.prepare("UPDATE intake_rate_windows SET attempts=240").run();
   const throttled = await post("/api/requests/token", {requestId:randomUUID(), website:""});
@@ -93,7 +140,7 @@ try {
   assert.ok(Number(throttled.headers.get("Retry-After")) > 0);
   await db.prepare("UPDATE intake_rate_windows SET expires_at=0").run();
   assert.ok(await issue(randomUUID()));
-  console.log("Passed: protected procurement and privacy intake, private inbox receipt and assignment, retry deduplication, token validation, rate limiting and expiry. Synthetic records were confined to local D1.");
+  console.log("Passed: facility schedules (1–20 sites), legacy procurement and privacy intake, private inbox receipt, assignment and sharing restrictions, retry deduplication, token validation, rate limiting and expiry. Synthetic records were confined to local D1.");
 } finally {
   await worker.dispose();
 }

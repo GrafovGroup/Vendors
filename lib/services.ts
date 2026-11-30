@@ -11,6 +11,7 @@ export type Service = {
 export const services = [
   { id: "vending", en: "Snack & drink vending", fr: "Distributrices de collations et de boissons", group: "workplace" },
   { id: "drinks", en: "Cold beverage machines", fr: "Distributrices de boissons froides", group: "workplace" },
+  { id: "concession-supply", en: "Concession beverage supply", fr: "Approvisionnement en boissons pour comptoirs de vente", group: "specialty" },
   { id: "fresh-food", en: "Breakfast & fresh meals", fr: "Déjeuners et repas frais", group: "workplace" },
   { id: "frozen-food", en: "Frozen food & hot meals", fr: "Produits surgelés et repas chauds", group: "workplace" },
   { id: "assortments", en: "Custom product selections", fr: "Assortiments sur mesure", group: "workplace" },

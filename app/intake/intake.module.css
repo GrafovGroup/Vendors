@@ -308,6 +308,10 @@
   font-size: 1.1rem;
   margin: 0;
 }
+.facilityDetails { margin-top: 1rem; }
+.facilityDetails summary { cursor: pointer; color: var(--ink); font-weight: 600; }
+.facilityDetails summary:focus-visible { outline: 3px solid #2873ac; outline-offset: 3px; }
+.facilityDetails p { color: var(--muted); font-size: .94rem; margin: .65rem 0 1rem; }
 .textButton,
 .secondary {
   color: var(--ink);

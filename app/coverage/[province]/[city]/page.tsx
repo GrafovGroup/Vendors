@@ -114,6 +114,13 @@ export default async function CityPage({ params, searchParams }: Props) {
           })}</ul>
           <a className="textlink" href={localized("/services", french)}>{tr("Explore all vending services", "Voir tous les services de distributrices")}</a>
         </section>
+        {area.province === "BC" && area.slug === "surrey" && (
+          <section className={styles.regionNote}>
+            <h2>{tr("Buying for a Surrey recreation counter", "Approvisionner un comptoir de loisirs à Surrey")}</h2>
+            <p>{tr("A rink can buy drinks by the case for its staffed counter and earn commission on a vending machine in the same building. Give each sales channel its own price schedule, cooler responsibilities and list of permitted beverages.", "Un aréna peut acheter des boissons à la caisse pour son comptoir et toucher une commission sur les ventes d’une distributrice dans le même bâtiment. Prévoyez un barème de prix, des responsabilités pour les réfrigérateurs et une liste de boissons permises pour chaque mode de vente.")}</p>
+            <a className="textlink" href={localized("/services/concession-supply", french)}>{tr("Plan concession beverage supply", "Planifier l’approvisionnement du comptoir")}</a>
+          </section>
+        )}
         {area.province === "ON" && ["oshawa", "brampton"].includes(area.slug) && (
           <section className={styles.regionNote}>
             <h2>{tr("Vending in public recreation facilities", "Distributrices dans les installations de loisirs")}</h2>

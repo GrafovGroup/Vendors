@@ -10,6 +10,7 @@ import {
   hasChoice,
 } from "../../intake/options";
 import { questions, type SiteBrief } from "../../intake/journeys";
+import { equipmentCounts, facilityChannels, facilityNotes, type FacilityPlan } from "../../intake/facilities";
 
 const postal =
   /^[ABCEGHJ-NPRSTVXY]\d[ABCEGHJ-NPRSTV-Z] ?\d[ABCEGHJ-NPRSTV-Z]\d$/;
@@ -35,8 +36,35 @@ function bounded(value: unknown, max: number): string | null {
     : null;
 }
 
-function normalizeSites(input: unknown): SiteBrief[] | null {
-  if (!Array.isArray(input) || input.length < 2 || input.length > 20)
+function normalizeFacility(input: unknown): FacilityPlan | null {
+  if (!input || typeof input !== "object" || Array.isArray(input)) return null;
+  const raw = input as Record<string, unknown>;
+  if (typeof raw.channel !== "string" || !hasChoice(facilityChannels, raw.channel)) return null;
+  const facility: FacilityPlan = { channel: raw.channel };
+  for (const [key] of equipmentCounts) {
+    const value = raw[key];
+    if (value === undefined) continue;
+    if (typeof value !== "number" || !Number.isInteger(value) || value < 0 || value > 9999) return null;
+    facility[key] = value;
+  }
+  for (const [key, , , max] of facilityNotes) {
+    const value = bounded(raw[key], max);
+    if (value === null) return null;
+    if (value) facility[key] = value;
+  }
+  const date = bounded(raw.startDate, 10);
+  if (date === null) return null;
+  if (date) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000")) return null;
+    const parsed = new Date(date);
+    if (Number.isNaN(parsed.getTime()) || parsed.toISOString().slice(0, 10) !== date) return null;
+    facility.startDate = date;
+  }
+  return facility;
+}
+
+function normalizeSites(input: unknown, procurement: boolean): SiteBrief[] | null {
+  if (!Array.isArray(input) || input.length < (procurement ? 1 : 2) || input.length > 20)
     return null;
   const sites: SiteBrief[] = [];
   for (const v of input) {
@@ -56,7 +84,13 @@ function normalizeSites(input: unknown): SiteBrief[] | null {
       shifts === null
     )
       return null;
-    sites.push({ city, province, site, service, shifts });
+    const brief: SiteBrief = { city, province, site, service, shifts };
+    if (procurement) {
+      const facility = normalizeFacility(v.facility);
+      if (!facility) return null;
+      brief.facility = facility;
+    }
+    sites.push(brief);
   }
   return sites;
 }
@@ -173,8 +207,12 @@ function intake(data: Record<string, unknown>) {
     const location = bounded(data.placeId, 100);
     if (location === null) return null;
     placeId = location;
-    if (intent === "multi-site") {
-      const normalized = normalizeSites(data.sites);
+    // Previous procurement forms used a free-text scope and submitted no facility rows.
+    const priorProcurement = data.facilityVersion === undefined &&
+      (data.sites === undefined || (Array.isArray(data.sites) && data.sites.length === 0));
+    if (intent === "multi-site" || (intent === "procurement" && !priorProcurement)) {
+      if (intent === "procurement" && data.facilityVersion !== 1) return null;
+      const normalized = normalizeSites(data.sites, intent === "procurement");
       if (
         !normalized ||
         normalized[0].city !== fields.city ||

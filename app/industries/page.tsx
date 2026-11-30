@@ -74,7 +74,7 @@ const sectors: Sector[] = [
       "Une résidence étudiante, une école et un aréna accueillent des clientèles différentes et connaissent des pointes saisonnières distinctes.",
       "Indiquez les règles alimentaires, le groupe d’âge, les droits de concession et le calendrier des activités.",
     ],
-    services: ["assortments", "drinks", "markets"],
+    services: ["assortments", "drinks", "markets", "concession-supply"],
   },
   {
     en: [
@@ -113,7 +113,7 @@ const sectors: Sector[] = [
       "Un centre communautaire permanent et un festival de fin de semaine n’ont pas les mêmes besoins d’installation, d’accès et de démontage.",
       "Indiquez le contact aux achats, les autorisations, les dates, les pointes prévues et le personnel sur place.",
     ],
-    services: ["events", "drinks", "equipment"],
+    services: ["events", "concession-supply", "drinks", "equipment"],
   },
 ];
 type Props = { searchParams: Promise<{ lang?: string }> };

@@ -1,3 +1,5 @@
+import type { FacilityPlan } from "./facilities";
+
 type Question = {
   key: string;
   en: string;
@@ -60,8 +62,9 @@ const branchQuestions: Record<string, Question[]> = {
   procurement: [
     {
       key: "scope",
-      en: "Which facilities and vending services are you planning for?",
-      fr: "Quels établissements et services de distributrices sont visés?",
+      en: "What should this procurement achieve?",
+      fr: "Quel est l’objectif de cet achat?",
+      hint: ["For example, supply cold drinks to two arena concessions during the hockey season.", "Par exemple, approvisionner les comptoirs de deux arénas en boissons froides pendant la saison de hockey."],
       required: true,
     },
     {
@@ -222,6 +225,7 @@ export type SiteBrief = {
   site: string;
   service: string;
   shifts: string;
+  facility?: FacilityPlan;
   decision?: string;
   assignee?: string;
   note?: string;

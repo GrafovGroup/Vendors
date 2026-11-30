@@ -47,3 +47,11 @@ export const intakeRateWindows = sqliteTable("intake_rate_windows", {
   expiresAt: integer("expires_at").notNull(),
   attempts: integer("attempts").notNull(),
 }, (table) => [index("intake_rate_expiry").on(table.expiresAt)]);
+
+export const operatorPacks = sqliteTable("operator_packs", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  scopeKey: text("scope_key").notNull().unique(),
+  packet: text("packet").notNull(),
+  updatedAt: text("updated_at").notNull(),
+  revision: integer("revision").notNull().default(0),
+});

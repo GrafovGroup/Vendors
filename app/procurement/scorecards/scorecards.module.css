@@ -1,0 +1,23 @@
+.scorecards { max-width: 78rem; padding-block: clamp(2rem,5vw,4.5rem); }
+.scorecards section { margin: 3rem 0; scroll-margin-top: 6rem; }
+.scorecards h2 { font-size: clamp(1.75rem,3.7vw,2.8rem); letter-spacing: -.045em; line-height: 1.1; margin: 0 0 1rem; }
+.scorecards p { max-width: 76ch; color: var(--muted); line-height: 1.65; }
+.note { padding-left: 1rem; border-left: 3px solid var(--red); }
+.note button { display: inline; background: transparent; border: 0; color: var(--ink); text-decoration: underline; cursor: pointer; font: inherit; }
+.serviceRows { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 1.25rem; margin-top: 1.75rem; }
+.serviceRows fieldset { margin: 0; min-width: 0; border: 1px solid var(--line); padding: .9rem 1rem 1rem; border-radius: .35rem; }
+.serviceRows legend { padding-inline: .25rem; font-weight: 650; }
+.pair { display: grid; gap: .65rem; }
+.pair label { display: grid; gap: .25rem; font-size: .93rem; }
+.scorecards input { background: white; color: #152d43; border: 1px solid #84929e; border-radius: .25rem; font: inherit; min-width: 0; width: 100%; max-width: 11rem; padding: .4rem .55rem; }
+.result { display: flex; align-items: baseline; justify-content: space-between; gap: .65rem; border-top: 1px solid var(--line); margin-top: .9rem; padding-top: .65rem; }
+.scorecards output { font-weight: 650; font-variant-numeric: tabular-nums; }
+.scorecards table { width: 100%; max-width: 58rem; border-collapse: collapse; margin: 1.5rem 0; table-layout: fixed; }
+.scorecards caption { text-align: left; font-size: 1.25rem; font-weight: 620; padding: .6rem 0; }
+.scorecards th, .scorecards td { border-bottom: 1px solid var(--line); text-align: left; padding: .55rem .7rem; overflow-wrap: break-word; }
+.scorecards thead { background: #edf2f6; }
+.scorecards tbody th { font-weight: 450; }
+.scorecards th:first-child { width: 44%; }
+@media (max-width: 850px) { .serviceRows { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 540px) { .serviceRows { grid-template-columns: 1fr; } .scorecards th,.scorecards td { padding: .5rem .25rem; } }
+@media print { .note button { display: none; } .scorecards { padding: 0; } .serviceRows { grid-template-columns: repeat(2,minmax(0,1fr)); } .scorecards fieldset,.scorecards tr { break-inside: avoid; } .scorecards input { border: 0; } }

@@ -1,6 +1,6 @@
 # Vendors.ca
 
-Vendors.ca takes commercial vending requests across Canada. Visitors can explore 18 service families, search for a community across all 13 provinces and territories, and send site details in English or French. Use `?lang=fr` on public pages for French. Each service guide links to a request with that service preselected.
+Vendors.ca takes commercial vending requests across Canada. Visitors can explore 19 service families, search for a community across all 13 provinces and territories, and send site details in English or French. Use `?lang=fr` on public pages for French. Each service guide links to a request with that service preselected.
 
 ## Operations
 
@@ -8,7 +8,7 @@ Vendors.ca takes commercial vending requests across Canada. Visitors can explore
 
 Each request records its reference, consent version, contact details, service and intent. Partner sharing is optional. Use the geography-review view for locations entered manually. Choose in-house delivery, subcontracted service, a paid referral, or a no-fee referral and assign the responsible partner. After assignment, the inbox can prepare an email for you to review, address, and send. Partner applications and customer inquiries remain separate. Check the inbox for new submissions.
 
-Institutional buyers can use the bilingual [procurement guide](https://vendors.ca/procurement) and send a facility brief through the dedicated procurement option. The [privacy enquiry form](https://vendors.ca/privacy#contact) sends directly to the owner inbox. See the [launch record](docs/launch.md) for evidence, intake verification and rollback.
+Institutional buyers can submit a multi-facility schedule, download the English or French Excel workbook, and calculate service and pilot results from the [procurement guide](https://vendors.ca/procurement). The catalogue includes beverage case delivery and cooler service for staffed concessions. The private inbox links to `/operations/operator-pack` for operator qualifications and reference permissions. The [privacy enquiry form](https://vendors.ca/privacy#contact) sends directly to the owner inbox. See the [launch record](docs/launch.md) for evidence, intake verification and rollback.
 
 ## Local development
 

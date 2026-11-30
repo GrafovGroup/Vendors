@@ -8,6 +8,7 @@ import {
 } from "../../intake/options";
 
 import { questions, type SiteBrief } from "../../intake/journeys";
+import { equipmentCounts, facilityChannels, facilityNotes, startDateLabel } from "../../intake/facilities";
 
 function choiceLabel(options: readonly Choice[], code: string) {
   return options.find(([value]) => value === code)?.[1] ?? code;
@@ -58,7 +59,7 @@ type Lead = {
   handoff_log: string;
 };
 
-function escape(value: unknown) {
+export function escape(value: unknown) {
   return String(value ?? "")
     .replaceAll("&", "&amp;")
     .replaceAll("<", "&lt;")
@@ -67,7 +68,7 @@ function escape(value: unknown) {
     .replaceAll("'", "&#39;");
 }
 
-function response(
+export function response(
   body: string,
   status = 200,
   extra: Record<string, string> = {},
@@ -100,8 +101,8 @@ button,.action{background:#173c2a;color:white;font-weight:650;cursor:pointer}a:f
 @media(max-width:580px){form{display:grid}dl{grid-template-columns:1fr;gap:0}dd{margin-bottom:.45rem}}
 `;
 
-function page(body: string) {
-  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vendors.ca | Operations</title><style>${style}</style></head><body><header><strong>Vendors.ca</strong> / Operations</header><main><h1>Request inbox</h1>${body}</main></body></html>`;
+export function page(body: string, title = "Request inbox", extraStyle = "") {
+  return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)} | Vendors.ca operations</title><style>${style}\n${extraStyle}</style></head><body><header><strong>Vendors.ca</strong> / Operations</header><main><h1>${escape(title)}</h1>${body}</main></body></html>`;
 }
 
 function options(items: Record<string, string>, value: string) {
@@ -174,7 +175,15 @@ function showSite(lead: Lead, s: SiteBrief, i: number) {
   ]
     .filter(Boolean)
     .join(", ");
-  return `<section><h3>Site ${i + 1}</h3><p>${escape(scope)}</p>
+  const facility = s.facility;
+  const facts = facility ? [
+    ["Service channel", choiceLabel(facilityChannels, facility.channel)],
+    ...equipmentCounts.map(([key, label]) => [label, facility[key]]),
+    ...facilityNotes.map(([key, label]) => [label, facility[key]]),
+    [startDateLabel[0], facility.startDate],
+  ].filter(([, value]) => value !== undefined && value !== "") : [];
+  return `<section><h3>${facility ? "Facility" : "Site"} ${i + 1}</h3><p>${escape(scope)}</p>
+  ${facts.length ? `<dl>${facts.map(([label, value]) => `<dt>${escape(label)}</dt><dd>${escape(value)}</dd>`).join("")}</dl>` : ""}
   <form method="post">${hiddenRevision(lead)}<input type="hidden" name="siteIndex" value="${i}">
   <label>Site decision<select name="siteDecision">${options(decisions, s.decision || "pending")}</select></label>
   <label>Fulfilment<select name="fulfillment">${options(allowedRoutes(lead), s.route || "pending")}</select></label>
@@ -441,11 +450,7 @@ async function update(request: Request, db: D1Database) {
   return response("", 303, { Location: dest.pathname + dest.search });
 }
 
-export async function operations(
-  request: Request,
-  env: { DB?: D1Database; VENDORS_OPERATIONS_KEY?: string },
-) {
-  const key = env.VENDORS_OPERATIONS_KEY;
+export async function requireOperationsOwner(request: Request, key?: string) {
   if (!key || key.length < 32)
     return errorMessage("The operations inbox has not been configured.", 503);
   if (!(await authorized(request, key)))
@@ -457,6 +462,14 @@ export async function operations(
           'Basic realm="Vendors.ca operations", charset="UTF-8"',
       },
     );
+}
+
+export async function operations(
+  request: Request,
+  env: { DB?: D1Database; VENDORS_OPERATIONS_KEY?: string },
+) {
+  const denied = await requireOperationsOwner(request, env.VENDORS_OPERATIONS_KEY);
+  if (denied) return denied;
   if (!env.DB)
     return errorMessage("The inbox is temporarily unavailable.", 503);
   try {
@@ -477,7 +490,7 @@ export async function operations(
     ).results;
     const visible = rows.slice(0, 25);
     const list = geography ? "/operations?view=geography" : "/operations";
-    const nav = `<nav><a href="/operations">All requests</a><a href="/operations?view=geography">Open geography reviews</a>
+    const nav = `<nav><a href="/operations">All requests</a><a href="/operations/operator-pack">Operator qualification packs</a><a href="/operations?view=geography">Open geography reviews</a>
       ${query.has("before") ? `<a href="${list}">Newest in this view</a>` : ""}
       ${rows.length > 25 ? `<a href="${list}${geography ? "&amp;" : "?"}before=${visible[24].id}">Older in this view</a>` : ""}</nav>`;
     return response(

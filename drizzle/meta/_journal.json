@@ -29,6 +29,13 @@
       "when": 1796023683994,
       "tag": "0003_intake_protection",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1796062873074,
+      "tag": "0004_operator_qualification_packs",
+      "breakpoints": true
     }
   ]
 }

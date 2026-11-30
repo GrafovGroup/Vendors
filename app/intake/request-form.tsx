@@ -21,6 +21,7 @@ import {
   type Choice,
 } from "./options";
 import { questions } from "./journeys";
+import { equipmentCounts, facilityChannels, facilityNotes, startDateLabel } from "./facilities";
 import type { IntakeKind } from "./page-content";
 import styles from "./intake.module.css";
 
@@ -84,6 +85,24 @@ function Select({
   );
 }
 
+function PostalField({ initial, french }: { initial: string; french: boolean }) {
+  return (
+    <Field
+      title={french ? "Code postal (facultatif)" : "Postal code (optional)"}
+    >
+      <input
+        name="postalCode"
+        autoComplete="postal-code"
+        defaultValue={initial}
+        autoCapitalize="characters"
+        maxLength={7}
+        placeholder="A1A 1A1"
+        pattern="[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz] ?[0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz][0-9]"
+      />
+    </Field>
+  );
+}
+
 export function IntakeForm({ kind, initial }: Props) {
   const partner = kind === "partner";
   const french = useIntakeFrench();
@@ -100,6 +119,7 @@ export function IntakeForm({ kind, initial }: Props) {
   const [contact, setContact] = useState("email");
   const formRef = useRef<HTMLFormElement>(null);
   const [sites, setSites] = useState([1]);
+  const [facilityIds, setFacilityIds] = useState<number[]>([]);
   const siteCounter = useRef(1);
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
@@ -120,6 +140,10 @@ export function IntakeForm({ kind, initial }: Props) {
   };
   const managed = ["managed", "switch", "multi-site"].includes(intent);
   const multi = intent === "multi-site";
+  const procurement = intent === "procurement";
+  const extraSites = procurement ? facilityIds : sites;
+  const setExtraSites = procurement ? setFacilityIds : setSites;
+  const displayIds = procurement ? ["", ...facilityIds.map(String)] : sites.map(String);
   const prompts = questions(intent, service);
 
   useEffect(() => {
@@ -138,10 +162,15 @@ export function IntakeForm({ kind, initial }: Props) {
   function saveCopy() {
     if (!formRef.current) return;
     const lines = [t("Vendors.ca enquiry draft", "Brouillon de demande Vendors.ca"), ""];
+    let previousGroup = "";
     for (const control of Array.from(formRef.current.elements)) {
       if (!(control instanceof HTMLInputElement || control instanceof HTMLSelectElement || control instanceof HTMLTextAreaElement)) continue;
       if (!control.name || control.name === "website" || !control.value) continue;
       if (control instanceof HTMLInputElement && ["checkbox", "radio"].includes(control.type) && !control.checked) continue;
+      const group = control.closest('[role="group"]')?.querySelector("h3")?.textContent
+        || control.closest("fieldset")?.querySelector("legend")?.textContent || "";
+      if (group && group !== previousGroup) lines.push("", group);
+      previousGroup = group;
       const label = control.labels?.[0]?.querySelector("span")?.textContent || control.name;
       const answer = control instanceof HTMLSelectElement ? control.selectedOptions[0]?.text : control.value;
       lines.push(label + " — " + answer);
@@ -168,13 +197,19 @@ export function IntakeForm({ kind, initial }: Props) {
       prompts.map((q) => [q.key, value(q.key)]).filter(([, v]) => v),
     );
     if (support) answers.issue = value("issue");
-    const allSites = multi
-      ? ["", ...sites.map(String)].map((id) => ({
+    const allSites = multi || procurement
+      ? ["", ...extraSites.map(String)].map((id) => ({
           city: value("city" + id),
           province: value("province" + id),
           site: value("site" + id),
           service: value("service" + id),
           shifts: value("shifts" + id),
+          ...(procurement && { facility: {
+            channel: value("channel" + id),
+            ...Object.fromEntries(equipmentCounts.flatMap(([key]) => value(key + id) ? [[key, Number(value(key + id))]] : [])),
+            ...Object.fromEntries(facilityNotes.flatMap(([key]) => value(key + id) ? [[key, value(key + id)]] : [])),
+            startDate: value("startDate" + id),
+          } }),
         }))
       : [];
     const payload = {
@@ -198,6 +233,7 @@ export function IntakeForm({ kind, initial }: Props) {
       details: value("details"),
       answers,
       sites: allSites,
+      ...(procurement && { facilityVersion: 1 }),
       consent: form.get("consent") === "on",
     };
     const contents = JSON.stringify(payload);
@@ -279,6 +315,7 @@ export function IntakeForm({ kind, initial }: Props) {
                   ? t("Become a service partner.", "Devenez partenaire.")
                   : support
                     ? t("Get machine support.", "Obtenez de l’aide.")
+                    : procurement ? t("Plan a vending procurement.", "Planifiez votre projet de distributrices.")
                     : t("Request service.", "Demandez un service.")}
               </h1>
               <p>
@@ -292,6 +329,7 @@ export function IntakeForm({ kind, initial }: Props) {
                         "Report a failed vend, payment issue or stockout. The location and machine identifier help us find the right support contact.",
                         "Signalez une vente manquée, un problème de paiement ou une rupture de stock. L’emplacement et le numéro de l’appareil nous aident à identifier le bon interlocuteur.",
                       )
+                    : procurement ? t("List the buildings in your project, the equipment each one needs and any product agreements already in place. You can include up to 20 facilities.", "Indiquez les bâtiments visés, l’équipement nécessaire à chacun et les ententes sur les produits déjà en vigueur. Vous pouvez décrire jusqu’à 20 établissements.")
                     : t(
                         "Tell us about your location and what you need. We’ll check the options for your address.",
                         "Parlez-nous de votre établissement et de vos besoins. Nous vérifierons les possibilités à votre adresse.",
@@ -322,6 +360,11 @@ export function IntakeForm({ kind, initial }: Props) {
                           "Nous vous répondrons dans la langue choisie. Nous confirmerons qui peut réaliser les travaux et assurer le soutien avant tout engagement.",
                         )}
                 </p>
+                {procurement && (
+                  <p className={styles.privacyLink}><a href={french ? "/downloads/vending-buyer-fr.xlsx" : "/downloads/vending-buyer-en.xlsx"} download>
+                    {t("Download the buyer planning workbook (Excel)", "Télécharger le cahier de planification des achats (Excel)")}
+                  </a></p>
+                )}
               </section>
             </div>
             <VendingPhoto
@@ -386,53 +429,42 @@ export function IntakeForm({ kind, initial }: Props) {
                     />
                   </Field>
                 )}
-                <Field
-                  title={
-                    multi
-                      ? t(
-                          "First site’s community",
-                          "Communauté du premier site",
-                        )
-                      : t(
-                          "City, community or nearest town",
-                          "Ville, communauté ou localité la plus proche",
-                        )
-                  }
-                >
-                  <input
-                    autoComplete="address-level2"
-                    name="city"
-                    defaultValue={initial.city}
-                    required
-                    maxLength={160}
-                  />
-                </Field>
-                <Field
-                  title={t("Province or territory", "Province ou territoire")}
-                >
-                  <Select
-                    name="province"
-                    choices={provinces}
-                    french={french}
-                    initial={initial.province}
-                  />
-                </Field>
-                <Field
-                  title={t(
-                    "Postal code (optional)",
-                    "Code postal (facultatif)",
-                  )}
-                >
-                  <input
-                    name="postalCode"
-                    autoComplete="postal-code"
-                    defaultValue={initial.postalCode}
-                    autoCapitalize="characters"
-                    maxLength={7}
-                    placeholder="A1A 1A1"
-                    pattern="[ABCEGHJ-NPRSTVXYabceghj-nprstvxy][0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz] ?[0-9][ABCEGHJ-NPRSTVWXYZabceghj-nprstvwxyz][0-9]"
-                  />
-                </Field>
+                {!procurement && (
+                  <>
+                    <Field
+                      title={
+                        multi
+                          ? t(
+                              "First site’s community",
+                              "Communauté du premier site",
+                            )
+                          : t(
+                              "City, community or nearest town",
+                              "Ville, communauté ou localité la plus proche",
+                            )
+                      }
+                    >
+                      <input
+                        autoComplete="address-level2"
+                        name="city"
+                        defaultValue={initial.city}
+                        required
+                        maxLength={160}
+                      />
+                    </Field>
+                    <Field
+                      title={t("Province or territory", "Province ou territoire")}
+                    >
+                      <Select
+                        name="province"
+                        choices={provinces}
+                        french={french}
+                        initial={initial.province}
+                      />
+                    </Field>
+                    <PostalField initial={initial.postalCode} french={french} />
+                  </>
+                )}
                 {managed && (
                   <Field title={t("Property type", "Type d’établissement")}>
                     <Select
@@ -442,7 +474,7 @@ export function IntakeForm({ kind, initial }: Props) {
                     />
                   </Field>
                 )}
-                {!partner && !support && intent !== "repair" && (
+                {!partner && !support && !procurement && intent !== "repair" && (
                   <Field
                     wide={!managed}
                     title={t("Service of interest", "Service recherché")}
@@ -494,21 +526,22 @@ export function IntakeForm({ kind, initial }: Props) {
                 )}
               </div>
             </fieldset>
-            {multi && (
-              <fieldset>
-                <legend>{t("Additional sites", "Autres sites")}</legend>
-                {sites.map((id, i) => (
-                  <div className={styles.siteGroup} key={id}>
+            {(multi || procurement) && (
+              <fieldset key={procurement ? "facilities" : "additional-sites"}>
+                <legend>{procurement ? t("Facility schedule", "Liste des établissements") : t("Additional sites", "Autres sites")}</legend>
+                {displayIds.map((id, i) => (
+                  <div className={styles.siteGroup} key={id} role="group" aria-labelledby={"facility-heading-" + id}>
                     <div className={styles.siteHeader}>
-                      <h3>
-                        {t("Site", "Site")} {i + 2}
+                      <h3 id={"facility-heading-" + id}>
+                        {procurement ? t("Facility", "Établissement") : t("Site", "Site")} {i + (procurement ? 1 : 2)}
                       </h3>
-                      {sites.length > 1 && (
+                      {id !== "" && (procurement || sites.length > 1) && (
                         <button
                           className={styles.textButton}
+                          aria-label={t("Remove", "Retirer") + " " + (procurement ? t("facility", "l’établissement") : t("site", "le site")) + " " + (i + (procurement ? 1 : 2))}
                           type="button"
                           onClick={() =>
-                            setSites(sites.filter((v) => v !== id))
+                            setExtraSites(extraSites.filter((v) => String(v) !== id))
                           }
                         >
                           {t("Remove", "Retirer")}
@@ -516,13 +549,18 @@ export function IntakeForm({ kind, initial }: Props) {
                       )}
                     </div>
                     <div className={styles.grid}>
+                      {procurement && (
+                        <Field wide title={t("Building name or address", "Nom ou adresse du bâtiment")}>
+                          <input name={"site" + id} required maxLength={180} />
+                        </Field>
+                      )}
                       <Field
                         title={t(
                           "City or nearest community",
                           "Ville ou communauté la plus proche",
                         )}
                       >
-                        <input name={"city" + id} required maxLength={160} />
+                        <input name={"city" + id} required maxLength={160} defaultValue={id === "" ? initial.city : ""} />
                       </Field>
                       <Field
                         title={t(
@@ -534,9 +572,11 @@ export function IntakeForm({ kind, initial }: Props) {
                           name={"province" + id}
                           choices={provinces}
                           french={french}
+                          initial={id === "" ? initial.province : ""}
                         />
                       </Field>
-                      <Field
+                      {id === "" && <PostalField initial={initial.postalCode} french={french} />}
+                      {!procurement && <Field
                         wide
                         title={t(
                           "Site address or description",
@@ -544,7 +584,7 @@ export function IntakeForm({ kind, initial }: Props) {
                         )}
                       >
                         <input name={"site" + id} required maxLength={180} />
-                      </Field>
+                      </Field>}
                       <Field
                         title={t("Service at this site", "Service à ce site")}
                       >
@@ -553,29 +593,49 @@ export function IntakeForm({ kind, initial }: Props) {
                           choices={services}
                           french={french}
                           initial={service}
+                          onChange={id === "" ? setService : undefined}
                         />
                       </Field>
-                      <Field
+                      {procurement ? (
+                        <Field title={t("Service channel", "Mode de service")}>
+                          <Select name={"channel" + id} choices={facilityChannels} french={french} />
+                        </Field>
+                      ) : <Field
                         title={t(
                           "People per shift (optional)",
                           "Effectif par quart (facultatif)",
                         )}
                       >
                         <input name={"shifts" + id} maxLength={180} />
-                      </Field>
+                      </Field>}
                     </div>
+                    {procurement && (
+                      <details className={styles.facilityDetails}>
+                        <summary>{t("Equipment quantities, hours, restrictions and start date", "Quantités d’équipement, horaires, restrictions et date de début")}</summary>
+                        <p>{t("Enter estimates where available. Leave a quantity blank if it is unknown, or enter 0 if none are needed.", "Indiquez les quantités estimées. Laissez une case vide si la quantité est inconnue ou inscrivez 0 si aucun appareil n’est requis.")}</p>
+                        <div className={styles.grid}>
+                          {equipmentCounts.map(([key, en, fr]) => (
+                            <Field key={key} title={t(en, fr)}><input type="number" min="0" max="9999" step="1" name={key + id} /></Field>
+                          ))}
+                          <Field title={t(...startDateLabel)}><input name={"startDate" + id} type="date" max="9999-12-31" /></Field>
+                          {facilityNotes.map(([key, en, fr, max]) => (
+                            <Field key={key} wide title={t(en, fr)}><input name={key + id} maxLength={max} /></Field>
+                          ))}
+                        </div>
+                      </details>
+                    )}
                   </div>
                 ))}
-                {sites.length < 19 && (
+                {extraSites.length < 19 && (
                   <button
                     type="button"
                     className={styles.secondary}
                     onClick={() => {
                       const id = ++siteCounter.current;
-                      setSites([...sites, id]);
+                      setExtraSites([...extraSites, id]);
                     }}
                   >
-                    {t("Add another site", "Ajouter un site")}
+                    {procurement ? t("Add another facility", "Ajouter un établissement") : t("Add another site", "Ajouter un site")}
                   </button>
                 )}
               </fieldset>

@@ -21,5 +21,7 @@
 .guide li::marker { color: var(--red); }
 .contact { padding: clamp(1.25rem, 3vw, 2.5rem); background: #eef2f6; }
 .contact p { margin-bottom: 1.4rem; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem 1.5rem; margin-top: 1.6rem; }
+.guide section[id] { scroll-margin-top: 6rem; }
 @media (max-width: 760px) { .body { grid-template-columns: 1fr; } }
 @media print { .contents, .contact { display: none; } .body { display: block; } .guide { max-width: none; } .guide h2 { break-after: avoid; } }
