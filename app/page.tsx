@@ -1,31 +1,33 @@
 import { SiteHeader, SiteFooter } from "@/components/site-chrome";
 import type { Metadata } from "next";
 import { pageMetadata } from "@/lib/page-metadata";
-import { Coffee, ListChecks, PackageOpen, Wrench, MapPin } from "lucide-react";
+import {
+  Coffee,
+  PanelsTopLeft,
+  PackageOpen,
+  Wrench,
+  MapPin,
+} from "lucide-react";
 
 type Search = { searchParams: Promise<{ lang?: string }> };
 
 const en = {
-  skip: "Skip to content",
-  nav: "Main navigation",
-  menu: "Menu",
-  services: "Services",
   process: "How it works",
-  partners: "For operators",
   request: "Request service",
-  label: "Canada-wide vending services",
   headline: (
     <>
-      Workplace vending,
+      Vending services
       <br />
-      <em>coast to coast.</em>
+      for Canadian
+      <br />
+      workplaces.
     </>
   ),
   intro:
-    "Snack machines, self-serve markets and coffee for Canadian workplaces. Tell us about your space and we’ll help arrange the right service.",
+    "From snack machines to fresh meals and coffee, tell us what your team needs. We’ll check the options for your site and put a service plan together.",
   explore: "Explore services",
   heroAlt:
-    "A red snack machine and a cream-coloured drink machine in a sunlit workplace.",
+    "A technician replenishes a snack machine in a workplace break room.",
   band: [
     "Machine installation",
     "Stocking & replenishment",
@@ -80,31 +82,25 @@ const en = {
   partnerText:
     "Tell us where you work and which services you provide. We consider local operators for customer referrals in their service areas.",
   partnerCta: "Become a service partner",
-  footer: "Workplace vending services",
-  region: "Canada",
 };
 const fr: typeof en = {
-  skip: "Passer au contenu",
-  nav: "Navigation principale",
-  menu: "Menu",
-  services: "Services",
   process: "Fonctionnement",
-  partners: "Exploitants",
   request: "Demander un service",
-  label: "Services de vente automatisée au Canada",
   headline: (
     <>
       Des distributrices
       <br />
-      <em>partout au Canada.</em>
+      pour les équipes
+      <br />
+      du Canada.
     </>
   ),
   intro:
-    "Des distributrices, des micromarchés et du café pour les milieux de travail canadiens. Parlez-nous de votre espace pour trouver le service qui vous convient.",
+    "Des collations aux repas frais et au café, dites-nous ce dont votre équipe a besoin. Nous vérifierons les options et préparerons une offre pour votre établissement.",
   explore: "Voir les services",
   heroAlt:
-    "Une distributrice rouge et une distributrice crème dans un espace de travail lumineux.",
-  band: ["Installation", "Réapprovisionnement", "Entretien et réparation"],
+    "Une technicienne remplit une distributrice de collations dans une salle de pause.",
+  band: ["Installation", "Remplissage", "Entretien et réparation"],
   offering: "Nos services",
   offeringTitle: "Des services pour votre équipe.",
   offeringIntro:
@@ -129,7 +125,7 @@ const fr: typeof en = {
       "Machine à espresso dans une cuisine lumineuse",
     ],
   ],
-  howTitle: "De la demande au réapprovisionnement.",
+  howTitle: "De la demande à la première visite.",
   howIntro:
     "Faites une seule demande pour un ou plusieurs établissements. Nous vérifions les options à chaque adresse.",
   steps: [
@@ -154,15 +150,13 @@ const fr: typeof en = {
   partnerText:
     "Indiquez-nous les régions que vous desservez et les services que vous offrez. Nous étudions les candidatures pour des demandes dans votre secteur.",
   partnerCta: "Devenir partenaire",
-  footer: "Services de vente automatisée",
-  region: "Canada",
 };
 const services = [
   ["vending", "snacks.jpg"],
   ["markets", "market.jpg"],
   ["coffee", "coffee.jpg"],
 ];
-const icons = [ListChecks, PackageOpen, Wrench];
+const icons = [PanelsTopLeft, PackageOpen, Wrench];
 
 export async function generateMetadata({
   searchParams,
@@ -189,48 +183,65 @@ export default async function Home({ searchParams }: Search) {
     <div lang={lang} className="home">
       <SiteHeader french={french} path="/" />
       <main id="main">
-        <section className="hero">
-          <div className="hero-content">
-            <div className="hero-copy">
-              <p className="eyebrow hero-label">
-                <span aria-hidden="true" />
-                {t.label}
-              </p>
-              <h1>{t.headline}</h1>
-              <p className="hero-intro">{t.intro}</p>
-              <div className="hero-actions">
-                <a className="action action-red" href={request}>
-                  {t.request}
-                </a>
-                <a className="textlink" href={"/services" + suffix}>
-                  {t.explore}
-                </a>
+        <section className="hero" aria-labelledby="hero-title">
+          <img
+            className="hero-photo"
+            src="/images/vending-route.jpg"
+            alt={t.heroAlt}
+            width="1672"
+            height="941"
+            fetchPriority="high"
+          />
+          <div className="hero-frame">
+            <div className="hero-title-row">
+              <h1 id="hero-title">{t.headline}</h1>
+            </div>
+            <div className="hero-lower">
+              <div className="hero-offer">
+                <p className="hero-intro">{t.intro}</p>
+                <div className="hero-actions">
+                  <a className="action action-light" href={request}>
+                    {t.request}
+                  </a>
+                  <a
+                    className="action action-outline"
+                    href={"/services" + suffix}
+                  >
+                    {t.explore}
+                  </a>
+                </div>
               </div>
+              <a className="community-preview" href={"/coverage" + suffix}>
+                <img
+                  src="/images/vending-hero.jpg"
+                  alt=""
+                  width="1536"
+                  height="1024"
+                />
+                <div>
+                  <span className="community-kicker">
+                    {french ? "Régions desservies" : "Service areas"}
+                  </span>
+                  <span className="community-title">
+                    {french ? "Trouver ma localité" : "Find my community"}
+                  </span>
+                </div>
+                <MapPin size={22} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+            </div>
+            <div className="band-inner">
+              {t.band.map((label, i) => {
+                const Icon = icons[i];
+                return (
+                  <div className="band-item" key={label}>
+                    <Icon aria-hidden="true" size={23} strokeWidth={1.5} />
+                    <span>{label}</span>
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div className="hero-image">
-            <img
-              src="/images/vending-hero.jpg"
-              alt={t.heroAlt}
-              width="1536"
-              height="1024"
-              fetchPriority="high"
-            />
-          </div>
         </section>
-        <div className="service-band">
-          <div className="wrapper band-inner">
-            {t.band.map((label, i) => {
-              const Icon = icons[i];
-              return (
-                <div className="band-item" key={label}>
-                  <Icon aria-hidden="true" size={25} strokeWidth={1.65} />
-                  <span>{label}</span>
-                </div>
-              );
-            })}
-          </div>
-        </div>
         <section id="services" className="wrapper services-section">
           <div className="section-intro">
             <div>

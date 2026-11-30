@@ -54,7 +54,7 @@ export function SiteHeader({
             >
               {french ? "EN" : "FR"}
             </a>
-            <a className="action action-ink header-action" href={request}>
+            <a className="action action-red header-action" href={request}>
               {cta}
             </a>
             <MobileMenu
