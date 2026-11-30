@@ -1,6 +1,8 @@
+import { VendingPhoto } from "@/components/vending-photo";
 import { SiteHeader, SiteFooter, localized } from "@/components/site-chrome";
 import { provinces } from "@/lib/provinces";
 import { Finder } from "./finder";
+import { regionPhotoAlts } from "./photo-alts";
 import { localQuestions } from "./regions";
 import styles from "./coverage.module.css";
 
@@ -44,29 +46,40 @@ export function CoverageView({
             <strong>{tr("Service areas", "Régions")}</strong>
           )}
         </nav>
-        <div className={styles.lead}>
-          <p className="eyebrow">{tr("Service areas", "Régions")}</p>
-          <h1>
-            {region || tr("Find your community.", "Trouvez votre localité.")}
-          </h1>
-          <p>
-            {province
-              ? tr(
-                  "Check vending options for your site and send a request with the community already filled in.",
-                  "Explorez les options et envoyez une demande avec la localité de votre établissement déjà indiquée.",
-                )
-              : tr(
-                  "Start with a city, small town or remote site anywhere in Canada. We confirm each service at your address before preparing a quote.",
-                  "Indiquez une ville, un village ou un site éloigné au Canada. Nous vérifions chaque service à votre adresse avant de préparer une offre.",
-                )}
-          </p>
+        <div className={styles.overview}>
+          <div className={styles.lead}>
+            <p className="eyebrow">{tr("Service areas", "Régions")}</p>
+            <h1>
+              {region || tr("Find your community.", "Trouvez votre localité.")}
+            </h1>
+            <p>
+              {province
+                ? tr(
+                    "Check vending options for your site and send a request with the community already filled in.",
+                    "Explorez les options et envoyez une demande avec la localité de votre établissement déjà indiquée.",
+                  )
+                : tr(
+                    "Start with a city, small town or remote site anywhere in Canada. We confirm each service at your address before preparing a quote.",
+                    "Indiquez une ville, un village ou un site éloigné au Canada. Nous vérifions chaque service à votre adresse avant de préparer une offre.",
+                  )}
+            </p>
+          </div>
+          <VendingPhoto
+            path={province ? "regions/" + province[0].toLowerCase() : "pages/coverage"}
+            alt={province
+              ? regionPhotoAlts[province[0].toLowerCase()][french ? 1 : 0]
+              : tr("A route operator wheels bottled drinks from a van toward a vending machine.", "Une personne transporte des boissons en chariot d’une fourgonnette vers une distributrice.")}
+            sizes="(max-width: 700px) 92vw, (max-width: 1440px) 37vw, 510px"
+            className={styles.regionPhoto}
+            priority
+          />
+          <Finder
+            french={french}
+            province={province?.[0]}
+            placeId={query.place}
+            service={query.service}
+          />
         </div>
-        <Finder
-          french={french}
-          province={province?.[0]}
-          placeId={query.place}
-          service={query.service}
-        />
         {province && (
           <section className={styles.regionNote}>
             <h2>

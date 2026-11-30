@@ -1,8 +1,10 @@
+import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { localized, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { services } from "@/lib/services";
 import { pageMetadata } from "@/lib/page-metadata";
+import { servicePhotoAlts } from "../photo-alts";
 import { guides } from "../details";
 import styles from "../services.module.css";
 
@@ -55,14 +57,20 @@ export default async function ServiceDetail({ params, searchParams }: PageProps)
               <nav className={styles.breadcrumb} aria-label={t.crumb}><a href={localized("/services", french)}>{t.catalogue}</a></nav>
               <h1>{service[lang]}</h1>
               <p>{info.intro}</p>
+              <div className={styles.quote}>
+                <a className="action action-red" href={request}>{t.request}</a>
+                <a className={styles.communityLink} href={localized("/coverage?service=" + service.id, french)}>
+                  {french ? "Vérifier ma localité" : "Check my community"}
+                </a>
+                <p>{service.group === "specialty" ? t.specialist : t.local}</p>
+              </div>
             </div>
-            <aside className={styles.quote}>
-              <p>{service.group === "specialty" ? t.specialist : t.local}</p>
-              <a className="action action-red" href={request}>{t.request}</a>
-              <a className={styles.communityLink} href={localized("/coverage?service=" + service.id, french)}>
-                {french ? "Vérifier ma localité" : "Check my community"}
-              </a>
-            </aside>
+            <VendingPhoto
+              path={"services/" + service.id}
+              alt={servicePhotoAlts[service.id][french ? 1 : 0]}
+              sizes="(max-width: 680px) 92vw, (max-width: 1440px) 41vw, 565px"
+              priority
+            />
           </div>
         </div>
         <div className="wrapper">

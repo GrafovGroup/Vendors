@@ -1,3 +1,4 @@
+import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
 import { localized, SiteFooter, SiteHeader } from "@/components/site-chrome";
 import { services } from "@/lib/services";
@@ -15,7 +16,7 @@ const content = {
       { id: "workplace", title: "Food, drinks & workplace markets" },
       { id: "specialty", title: "Specialist vending & equipment" },
     ],
-    heroAlt: "Snack shelves beside the checkout in a workplace micro-market",
+    heroAlt: "Snack, cold-drink and coffee machines lined up in a sunlit lobby",
     guidance: "Plan the service around your site.",
     steps: [
       ["Site survey & installation", "Map delivery access, power, water, connectivity and busy break times. Before installation, confirm the equipment, its owner, utility work and the first fill."],
@@ -32,7 +33,7 @@ const content = {
       { id: "workplace", title: "Aliments, boissons et micromarchés" },
       { id: "specialty", title: "Distribution spécialisée et équipement" },
     ],
-    heroAlt: "Étagères de collations et caisse libre-service dans un micromarché",
+    heroAlt: "Distributrices de collations, de boissons froides et de café alignées dans un hall lumineux",
     guidance: "Planifiez le service pour votre établissement.",
     steps: [
       ["Visite des lieux et installation", "Évaluez les accès, l’électricité, l’eau, le réseau et les pointes d’achalandage. Confirmez l’équipement, son propriétaire, les raccordements et le premier remplissage."],
@@ -67,7 +68,7 @@ export default async function ServiceCatalogue({ searchParams }: PageProps) {
                 {t.groups.map(group => <a key={group.id} href={"#" + group.id}>{group.title}</a>)}
               </nav>
             </div>
-            <img src="/images/market.jpg" alt={t.heroAlt} width="800" height="600" fetchPriority="high" />
+            <VendingPhoto path="pages/catalogue" alt={t.heroAlt} sizes="(max-width: 680px) 92vw, (max-width: 1440px) 39vw, 540px" priority />
           </div>
         </div>
         <div className="wrapper">

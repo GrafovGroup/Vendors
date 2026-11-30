@@ -1,3 +1,4 @@
+import { VendingPhoto } from "@/components/vending-photo";
 import type { Metadata } from "next";
 import { SiteHeader, SiteFooter, localized } from "@/components/site-chrome";
 import { pageMetadata } from "@/lib/page-metadata";
@@ -135,15 +136,27 @@ export default async function Industries({ searchParams }: Props) {
     <div lang={fr ? "fr" : "en"}>
       <SiteHeader french={fr} path="/industries" />
       <main id="main" className={"wrapper " + styles.main}>
-        <p className="eyebrow">{fr ? "Par secteur" : "By industry"}</p>
-        <h1>
-          {fr ? "À chaque site ses besoins." : "Vending for your industry."}
-        </h1>
-        <p className={styles.intro}>
-          {fr
-            ? "Choisissez votre type d’établissement pour explorer les services et préparer les renseignements utiles à une offre."
-            : "Choose your type of facility to explore service options and see what to include in a request."}
-        </p>
+        <div className={styles.cover}>
+          <div>
+            <p className="eyebrow">{fr ? "Par secteur" : "By industry"}</p>
+            <h1>
+              {fr ? "À chaque site ses besoins." : "Vending for your industry."}
+            </h1>
+            <p className={styles.intro}>
+              {fr
+                ? "Choisissez votre type d’établissement pour explorer les services et préparer les renseignements utiles à une offre."
+                : "Choose your type of facility to explore service options and see what to include in a request."}
+            </p>
+          </div>
+          <VendingPhoto
+            path="pages/industries"
+            alt={fr
+              ? "Une salle de pause avec des distributrices de collations et de boissons donne sur un atelier de fabrication."
+              : "Snack and drink machines in a break room overlooking a manufacturing floor."}
+            sizes="(max-width: 700px) 92vw, (max-width: 1440px) 42vw, 565px"
+            priority
+          />
+        </div>
         <div className={styles.grid}>
           {sectors.map((s) => {
             const [name, desc, ask] = fr ? s.fr : s.en;

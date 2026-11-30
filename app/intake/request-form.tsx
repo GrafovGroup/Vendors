@@ -1,5 +1,6 @@
 "use client";
 
+import { VendingPhoto } from "@/components/vending-photo";
 import {
   useEffect,
   useRef,
@@ -110,6 +111,13 @@ export function IntakeForm({ kind, initialFrench, initial }: Props) {
   const t = (en: string, fr: string) => (french ? fr : en);
   const home = french ? "/?lang=fr" : "/";
   const support = intent === "support";
+  const photo = partner ? "partner" : intent === "repair" ? "repair" : support ? "support" : "request";
+  const photoAlts = {
+    partner: t("A vending operator scans a carton beside a cart of drinks and snacks.", "Une exploitante scanne une boîte près d’un chariot de boissons et de collations."),
+    repair: t("A technician inspects the dispensing coils inside an open vending machine.", "Un technicien inspecte les spirales de distribution dans une distributrice ouverte."),
+    support: t("A customer looks inside the pickup compartment of a snack machine.", "Une cliente regarde dans le compartiment de récupération d’une distributrice de collations."),
+    request: t("A facility coordinator measures the wall space beside a vending machine.", "Une responsable mesure l’espace disponible le long du mur à côté d’une distributrice."),
+  };
   const managed = ["managed", "switch", "multi-site"].includes(intent);
   const multi = intent === "multi-site";
   const prompts = questions(intent, service);
@@ -291,56 +299,64 @@ export function IntakeForm({ kind, initialFrench, initial }: Props) {
         </main>
       ) : (
         <main className={styles.main}>
-          <div className={styles.intro}>
-            <h1>
-              {partner
-                ? t("Become a service partner.", "Devenez partenaire.")
-                : support
-                  ? t("Get machine support.", "Obtenez de l’aide.")
-                  : t("Request service.", "Demandez un service.")}
-            </h1>
-            <p>
-              {partner
-                ? t(
-                    "Tell us which communities you serve, the work you handle and the routes you have capacity for.",
-                    "Indiquez les communautés desservies, les travaux que vous réalisez et les tournées pour lesquelles vous avez de la capacité.",
-                  )
-                : support
-                  ? t(
-                      "Report a failed vend, payment issue or stockout. The location and machine identifier help us find the right support contact.",
-                      "Signalez une vente manquée, un problème de paiement ou une rupture de stock. L’emplacement et le numéro de l’appareil nous aident à identifier le bon interlocuteur.",
-                    )
-                  : t(
-                      "Tell us about your location and what you need. We’ll check the options for your address.",
-                      "Parlez-nous de votre établissement et de vos besoins. Nous vérifierons les possibilités à votre adresse.",
-                    )}
-            </p>
-            <section className={styles.next}>
-              <h2>
+          <div className={styles.sidebar}>
+            <div className={styles.intro}>
+              <h1>
                 {partner
-                  ? t(
-                      "How referrals work",
-                      "Fonctionnement des recommandations",
-                    )
-                  : t("What happens next", "La suite")}
-              </h2>
+                  ? t("Become a service partner.", "Devenez partenaire.")
+                  : support
+                    ? t("Get machine support.", "Obtenez de l’aide.")
+                    : t("Request service.", "Demandez un service.")}
+              </h1>
               <p>
                 {partner
                   ? t(
-                      "We review your service area and equipment. You can discuss the job, responsibilities and any referral terms before accepting work.",
-                      "Nous examinons votre territoire et votre équipement. Vous pourrez discuter du mandat, des responsabilités et des conditions avant d’accepter le travail.",
+                      "Tell us which communities you serve, the work you handle and the routes you have capacity for.",
+                      "Indiquez les communautés desservies, les travaux que vous réalisez et les tournées pour lesquelles vous avez de la capacité.",
                     )
                   : support
                     ? t(
-                        "Keep your request reference. If a support number appears on the machine, you can also contact the operator listed there.",
-                        "Conservez le numéro de votre demande. Si un numéro d’assistance figure sur l’appareil, vous pouvez aussi joindre l’exploitant indiqué.",
+                        "Report a failed vend, payment issue or stockout. The location and machine identifier help us find the right support contact.",
+                        "Signalez une vente manquée, un problème de paiement ou une rupture de stock. L’emplacement et le numéro de l’appareil nous aident à identifier le bon interlocuteur.",
                       )
                     : t(
-                        "We’ll follow up in your chosen language. We confirm who can perform the work and who will handle support before you commit.",
-                        "Nous vous répondrons dans la langue choisie. Nous confirmerons qui peut réaliser les travaux et assurer le soutien avant tout engagement.",
+                        "Tell us about your location and what you need. We’ll check the options for your address.",
+                        "Parlez-nous de votre établissement et de vos besoins. Nous vérifierons les possibilités à votre adresse.",
                       )}
               </p>
-            </section>
+              <section className={styles.next}>
+                <h2>
+                  {partner
+                    ? t(
+                        "How referrals work",
+                        "Fonctionnement des recommandations",
+                      )
+                    : t("What happens next", "La suite")}
+                </h2>
+                <p>
+                  {partner
+                    ? t(
+                        "We review your service area and equipment. You can discuss the job, responsibilities and any referral terms before accepting work.",
+                        "Nous examinons votre territoire et votre équipement. Vous pourrez discuter du mandat, des responsabilités et des conditions avant d’accepter le travail.",
+                      )
+                    : support
+                      ? t(
+                          "Keep your request reference. If a support number appears on the machine, you can also contact the operator listed there.",
+                          "Conservez le numéro de votre demande. Si un numéro d’assistance figure sur l’appareil, vous pouvez aussi joindre l’exploitant indiqué.",
+                        )
+                      : t(
+                          "We’ll follow up in your chosen language. We confirm who can perform the work and who will handle support before you commit.",
+                          "Nous vous répondrons dans la langue choisie. Nous confirmerons qui peut réaliser les travaux et assurer le soutien avant tout engagement.",
+                        )}
+                </p>
+              </section>
+            </div>
+            <VendingPhoto
+              path={"pages/" + photo}
+              alt={photoAlts[photo]}
+              className={styles.intakePhoto}
+              sizes="(max-width: 840px) clamp(100px, 26vw, 180px), (max-width: 1440px) 34vw, 465px"
+            />
           </div>
           <form
             ref={formRef}
